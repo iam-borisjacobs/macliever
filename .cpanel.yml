@@ -1,0 +1,7 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/maxihold/public_html
+    - /bin/mkdir -p $DEPLOYPATH/src/assets/images
+    - /bin/cp -f index.html $DEPLOYPATH/index.html
+    - /bin/cp -Rf src/assets/images/. $DEPLOYPATH/src/assets/images/

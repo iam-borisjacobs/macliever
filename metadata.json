@@ -1,0 +1,6 @@
+{
+  "name": "Halora",
+  "description": "Calm, sunlit Sage Studio landing hero for Halora, a wellness smart ring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
