@@ -168,6 +168,89 @@
       }
 
       /* =====================================================================
+         FULL-SCREEN 4-BAR FILLING LOGO PRELOADER (DEEP FOREST + LINEN/GOLD)
+         ===================================================================== */
+      .site-preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bg-deep);
+        transition:
+          opacity 520ms var(--ease-out),
+          transform 520ms var(--ease-out),
+          visibility 520ms var(--ease-out);
+      }
+
+      .site-preloader.is-done {
+        opacity: 0;
+        transform: scale(1.015);
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .preloader-mark {
+        width: clamp(60px, 7vw, 84px);
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 14px 36px rgba(0, 0, 0, 0.3));
+      }
+
+      .preloader-track {
+        fill: rgba(238, 240, 229, 0.14);
+      }
+
+      .preloader-bar-fill {
+        fill: url(#preloaderGoldLinen);
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        transform: scaleY(0);
+        animation: preloaderBarFill 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+
+      .preloader-bar-fill--1 {
+        animation-delay: 0s;
+      }
+
+      .preloader-bar-fill--2 {
+        animation-delay: 0.11s;
+      }
+
+      .preloader-bar-fill--3 {
+        animation-delay: 0.22s;
+      }
+
+      .preloader-bar-fill--4 {
+        animation-delay: 0.33s;
+      }
+
+      @keyframes preloaderBarFill {
+        0% {
+          transform: scaleY(0);
+          opacity: 1;
+        }
+        46% {
+          transform: scaleY(1);
+          opacity: 1;
+        }
+        70% {
+          transform: scaleY(1);
+          opacity: 1;
+        }
+        88% {
+          transform: scaleY(1);
+          opacity: 0;
+        }
+        89%,
+        100% {
+          transform: scaleY(0);
+          opacity: 0;
+        }
+      }
+
+      /* =====================================================================
          PERSISTENT 3-ZONE STICKY HEADER
          Transparent over top of Home Hero; Frosted Sage when scrolled/subpage
          ===================================================================== */
@@ -263,11 +346,11 @@
         justify-self: center;
         display: flex;
         align-items: center;
-        gap: calc(40 * var(--s));
+        gap: calc(30 * var(--s));
       }
 
       .site-header.is-scrolled .nav {
-        gap: clamp(20px, 2.4vw, 34px);
+        gap: clamp(16px, 2vw, 28px);
       }
 
       .nav-link {
@@ -412,6 +495,13 @@
 
       .btn-ui:active {
         transform: scale(0.985);
+      }
+
+      .cta-pair-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
       }
 
       .text-link {
@@ -1077,83 +1167,205 @@
         color: var(--ink);
       }
 
-      /* Three-Pillar Triptych (Believe / Build / Impact) */
-      .triptych {
+      /* Editorial Brand Philosophy: Tabbed Manifesto + Ruled Five Principles */
+      .philosophy-stage {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-top: 1px solid var(--glass-border-strong);
+        grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+        gap: clamp(28px, 4.5vw, 64px);
+        align-items: start;
+      }
+
+      .philosophy-pullquote {
+        padding: 26px 28px;
+        border-left: 2px solid var(--accent-gold);
+        background-color: var(--glass-surface);
+        border-radius: 0 18px 18px 0;
+        font-family: var(--font-metric);
+        font-size: clamp(21px, 2vw, 27px);
+        font-weight: 400;
+        line-height: 1.38;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .pillar-tabs-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .pillar-tabs {
+        display: flex;
+        align-items: center;
+        gap: clamp(18px, 2.8vw, 36px);
         border-bottom: 1px solid var(--glass-border-strong);
       }
 
-      .triptych-col {
-        padding: clamp(28px, 3vw, 42px) clamp(20px, 2.5vw, 34px);
+      .pillar-tab {
+        position: relative;
+        padding: 12px 2px 14px;
+        font-size: clamp(18px, 1.7vw, 22px);
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ink-muted);
+        transition: color 180ms var(--ease-out);
+      }
+
+      .pillar-tab:hover {
+        color: var(--ink);
+      }
+
+      .pillar-tab[aria-selected='true'] {
+        color: var(--ink);
+      }
+
+      .pillar-tab::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background-color: var(--ink);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 220ms var(--ease-out);
+      }
+
+      .pillar-tab[aria-selected='true']::after {
+        transform: scaleX(1);
+      }
+
+      .pillar-panel {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 18px;
+        padding: clamp(24px, 2.8vw, 34px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        background-color: var(--glass-surface);
       }
 
-      .triptych-col:not(:last-child) {
-        border-right: 1px solid var(--glass-border);
+      .pillar-panel[hidden] {
+        display: none;
       }
 
-      .triptych-col:first-child {
-        padding-left: 0;
-      }
-
-      .triptych-col:last-child {
-        padding-right: 0;
-      }
-
-      .triptych-num {
-        font-family: var(--font-metric);
-        font-size: 14px;
+      .pillar-panel-kicker {
+        font-size: 12px;
         font-weight: 500;
         letter-spacing: 0.14em;
+        text-transform: uppercase;
         color: var(--accent-gold);
-        font-variant-numeric: tabular-nums;
       }
 
-      .triptych-title {
+      .pillar-panel-heading {
         font-size: clamp(24px, 2.2vw, 30px);
         font-weight: 500;
+        line-height: 1.18;
         letter-spacing: -0.02em;
         color: var(--ink);
       }
 
-      .triptych-copy {
-        font-size: 15.5px;
-        line-height: 1.62;
+      .pillar-panel-practice {
+        margin-top: 4px;
+        padding-top: 16px;
+        border-top: 1px solid var(--glass-border);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 14.5px;
+        line-height: 1.58;
         color: var(--ink-soft);
       }
 
-      /* Five Brand Principles Strip */
-      .principles-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 20px;
-        margin-top: clamp(32px, 3.6vw, 48px);
-      }
-
-      .principle-item {
-        padding: 22px 20px;
-        border-radius: 16px;
-        border: 1px solid var(--glass-border);
-        background-color: var(--glass-surface);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .principle-name {
-        font-size: 17px;
+      .pillar-panel-practice strong {
+        font-size: 11.5px;
         font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
         color: var(--ink);
       }
 
-      .principle-desc {
-        font-size: 14px;
-        line-height: 1.55;
+      /* Five Brand Principles — Horizontal Editorial Ruled Index */
+      .principles-manifesto {
+        margin-top: clamp(42px, 5vw, 68px);
+        border-top: 1px solid var(--glass-border-strong);
+      }
+
+      .manifesto-row {
+        display: grid;
+        grid-template-columns: minmax(150px, 0.34fr) minmax(0, 1fr);
+        gap: 16px 36px;
+        padding: clamp(18px, 2.2vw, 24px) 0;
+        border-bottom: 1px solid var(--glass-border);
+        align-items: baseline;
+      }
+
+      .manifesto-term {
+        font-size: clamp(19px, 1.8vw, 24px);
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .manifesto-def {
+        font-size: 15.5px;
+        line-height: 1.62;
         color: var(--ink-soft);
+        max-width: 64ch;
+      }
+
+      /* Asymmetric Editorial Venture Feature Showcase */
+      .venture-editorial-list {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(24px, 3vw, 36px);
+      }
+
+      .venture-editorial-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: clamp(24px, 3.6vw, 48px);
+        align-items: center;
+        padding: clamp(20px, 2.4vw, 28px);
+        border-radius: 22px;
+        border: 1px solid var(--glass-border);
+        background-color: var(--glass-surface);
+        transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+      }
+
+      .venture-editorial-row:hover {
+        border-color: var(--glass-border-strong);
+        background-color: rgba(240, 242, 231, 0.78);
+      }
+
+      .venture-editorial-row--reverse {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      }
+
+      .venture-editorial-row--reverse .venture-editorial-media {
+        order: 2;
+      }
+
+      .venture-editorial-media {
+        border-radius: 16px;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        background: linear-gradient(135deg, #c3c8af 0%, #b5bca0 100%);
+      }
+
+      .venture-editorial-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .venture-editorial-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 4px 6px;
       }
 
       /* Venture Ecosystem Editorial 2x2 Showcase */
@@ -1412,20 +1624,22 @@
         height: 38px;
         padding: 0 15px;
         border-radius: 10px;
-        border: 1px solid var(--glass-border);
-        background-color: rgba(203, 207, 184, 0.45);
+        border: 1px solid var(--btn-dark);
+        background-color: var(--btn-dark);
         font-size: 13.5px;
         font-weight: 500;
-        color: var(--ink);
+        color: var(--btn-light-ink);
         white-space: nowrap;
         transition:
           border-color 180ms var(--ease-out),
-          background-color 180ms var(--ease-out);
+          background-color 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
       }
 
       .founder-link-btn:hover {
-        border-color: var(--ink);
-        background-color: rgba(244, 246, 238, 0.85);
+        border-color: var(--btn-dark-hover);
+        background-color: var(--btn-dark-hover);
+        transform: translateY(-1px);
       }
 
       .founder-link-icon {
@@ -1439,223 +1653,847 @@
         stroke-linejoin: round;
       }
 
-      /* Right Card: Clean Equal-Height Rectangular Founder Video Card */
-      .founder-video-card {
-        position: relative;
+      /* Homepage Founder's YouTube Address Showcase */
+      .yt-address-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+        gap: clamp(28px, 4.5vw, 64px);
+        align-items: center;
+      }
+
+      .yt-address-copy {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .yt-address-quote {
+        padding-left: 18px;
+        border-left: 2px solid var(--accent-gold);
+        font-family: var(--font-metric);
+        font-size: clamp(18px, 1.6vw, 21px);
+        line-height: 1.46;
+        color: var(--ink);
+      }
+
+      .yt-embed-shell {
         width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        min-height: 400px;
         border-radius: 22px;
         overflow: hidden;
-        border: 1px solid var(--glass-border);
+        border: 1px solid var(--glass-border-strong);
         background-color: var(--bg-deep);
-        isolation: isolate;
+        box-shadow: 0 18px 44px rgba(30, 50, 39, 0.12);
       }
 
-      .founder-video-media {
+      .yt-embed-ratio {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background-color: #132018;
+      }
+
+      .yt-embed-ratio iframe {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
-        overflow: hidden;
-        z-index: 0;
-      }
-
-      .founder-video-poster,
-      .founder-video-native {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 26%;
-      }
-
-      .founder-video-native {
-        display: none;
-        z-index: 1;
-        background-color: #142119;
-      }
-
-      .founder-video-card.has-native-video .founder-video-native {
+        border: 0;
         display: block;
       }
 
-      .founder-video-scrim {
-        position: absolute;
-        inset: 0;
-        z-index: 2;
-        pointer-events: none;
-        background: linear-gradient(
-          to top,
-          rgba(18, 31, 24, 0.9) 0%,
-          rgba(18, 31, 24, 0.42) 48%,
-          rgba(18, 31, 24, 0.16) 100%
-        );
+      .yt-embed-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+        padding: 14px 20px;
+        background-color: var(--bg-deep);
+        color: var(--ink-on-dark-soft);
+        font-size: 13px;
+        border-top: 1px solid var(--border-on-dark);
       }
 
-      .founder-play-overlay {
-        position: relative;
-        z-index: 3;
-        flex: 1 1 auto;
-        width: 100%;
-        min-height: 180px;
-        padding: 32px 20px 12px;
+      .yt-embed-meta strong {
+        color: var(--ink-on-dark);
+        font-weight: 500;
+      }
+
+      .yt-embed-meta a {
+        color: var(--gold-24k-light);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .yt-embed-meta a:hover {
+        text-decoration: underline;
+      }
+
+      /* Founder's Note + Founder-Led Platform Asymmetric Layout (About Page) */
+      .founder-note-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: clamp(26px, 3.8vw, 48px);
+        align-items: start;
+      }
+
+      .founder-note-essay {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        background: transparent;
+        justify-content: space-between;
+        gap: 22px;
+        padding: clamp(28px, 3.2vw, 40px);
+        border-radius: 22px;
+        background-color: var(--bg-deep);
         color: var(--ink-on-dark);
-        transition: opacity 220ms var(--ease-out);
       }
 
-      .founder-video-card.is-playing .founder-play-overlay {
-        opacity: 0;
+      .founder-note-pull {
+        font-family: var(--font-metric);
+        font-size: clamp(20px, 1.9vw, 25px);
+        font-weight: 400;
+        line-height: 1.38;
+        letter-spacing: -0.015em;
+        color: var(--ink-on-dark);
+      }
+
+      .founder-note-body {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        font-size: 15px;
+        line-height: 1.66;
+        color: var(--ink-on-dark-soft);
+      }
+
+      .founder-expand-body {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .founder-expand-body[hidden] {
+        display: none;
+      }
+
+      .expand-toggle-btn {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 0 3px;
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid currentColor;
+        transition: opacity 180ms var(--ease-out);
+      }
+
+      .expand-toggle-btn:hover {
+        opacity: 0.78;
+      }
+
+      .expand-toggle-btn--light {
+        color: var(--gold-24k-light);
+      }
+
+      .expand-toggle-btn--dark {
+        color: var(--ink);
+      }
+
+      .founder-note-sig {
+        padding-top: 18px;
+        border-top: 1px solid var(--border-on-dark);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .founder-note-sig strong {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--ink-on-dark);
+      }
+
+      .founder-note-sig span {
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold-24k-light);
+      }
+
+      /* Homepage Compact Half-Visible / Half-Blurred CAC Certificate Showcase */
+      .cac-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: clamp(28px, 4.5vw, 64px);
+        align-items: center;
+      }
+
+      .cac-meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        padding-top: 20px;
+        margin-top: 6px;
+        border-top: 1px solid var(--glass-border);
+      }
+
+      .cac-meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .cac-meta-key {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .cac-meta-val {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .cac-vitrine {
+        position: relative;
+        width: 100%;
+        max-width: 332px;
+        justify-self: end;
+        padding: 12px;
+        border-radius: 22px;
+        border: 1px solid var(--glass-border-strong);
+        background: linear-gradient(160deg, rgba(244, 246, 238, 0.86) 0%, rgba(213, 217, 196, 0.56) 100%);
+        box-shadow: 0 20px 48px rgba(30, 50, 39, 0.11);
+      }
+
+      .cac-doc-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 4.75;
+        border-radius: 14px;
+        overflow: hidden;
+        background-color: #f7f4ea;
+        border: 1px solid rgba(30, 50, 39, 0.16);
+      }
+
+      .cac-cert-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Smooth bottom-half privacy blur veil (top half sharp, bottom half artfully frosted) */
+      .cac-blur-veil {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 46%;
+        bottom: 0;
+        z-index: 2;
+        background: linear-gradient(
+          to bottom,
+          rgba(232, 234, 222, 0.08) 0%,
+          rgba(224, 227, 212, 0.56) 38%,
+          rgba(213, 217, 196, 0.86) 100%
+        );
+        backdrop-filter: blur(8.5px);
+        -webkit-backdrop-filter: blur(8.5px);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 28%, #000 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 28%, #000 100%);
         pointer-events: none;
       }
 
-      .founder-play-circle {
-        width: 74px;
-        height: 74px;
-        border-radius: 999px;
+      .cac-privacy-pill {
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        z-index: 3;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        background-color: rgba(238, 240, 229, 0.2);
-        border: 1px solid rgba(238, 240, 229, 0.56);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        color: #f8f9f3;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background-color: rgba(30, 50, 39, 0.94);
+        border: 1px solid rgba(231, 194, 104, 0.42);
+        color: var(--ink-on-dark);
+        font-size: 11.5px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(18, 31, 24, 0.22);
         transition:
-          background-color 200ms var(--ease-out),
-          border-color 200ms var(--ease-out);
+          background-color 180ms var(--ease-out),
+          border-color 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
       }
 
-      .founder-play-overlay:hover .founder-play-circle {
-        background-color: rgba(231, 194, 104, 0.28);
+      .cac-privacy-pill:hover {
+        background-color: var(--btn-dark-hover);
         border-color: var(--gold-24k-light);
+        transform: translateX(-50%) translateY(-1px);
       }
 
-      .founder-play-label {
+      .cac-privacy-pill svg {
+        color: var(--gold-24k-light);
+        flex-shrink: 0;
+      }
+
+      /* Operating Model Ruled Mandate Index */
+      .mandate-list {
+        border-top: 1px solid var(--glass-border-strong);
+      }
+
+      .mandate-row {
+        display: grid;
+        grid-template-columns: minmax(120px, 0.28fr) minmax(0, 0.72fr);
+        gap: 14px 28px;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--glass-border);
+        align-items: start;
+      }
+
+      .mandate-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent-gold);
+        padding-top: 4px;
+      }
+
+      .mandate-tag::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background-color: var(--accent-gold);
+        flex-shrink: 0;
+      }
+
+      .mandate-content {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .mandate-title {
+        font-size: 19px;
+        font-weight: 500;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+
+      .mandate-copy {
+        font-size: 15px;
+        line-height: 1.62;
+        color: var(--ink-soft);
+      }
+
+      /* Deep Forest Page Hero (Preserving Impact & Community Signature Theme) */
+      .page-hero.page-hero--deep {
+        background-color: var(--bg-deep);
+        color: var(--ink-on-dark);
+      }
+
+      .page-hero.page-hero--deep .breadcrumb {
+        color: var(--ink-on-dark-soft);
+      }
+
+      .page-hero.page-hero--deep .breadcrumb a:hover {
+        color: var(--ink-on-dark);
+      }
+
+      .page-hero.page-hero--deep .page-title {
+        color: var(--ink-on-dark);
+      }
+
+      .page-hero.page-hero--deep .page-subtitle {
+        color: var(--ink-on-dark-soft);
+      }
+
+      .impact-pillar-stack {
+        border-top: 1px solid var(--border-on-dark);
+      }
+
+      .impact-pillar-row {
+        display: grid;
+        grid-template-columns: minmax(120px, 0.34fr) minmax(0, 0.66fr);
+        gap: 12px 24px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border-on-dark);
+        align-items: start;
+      }
+
+      .impact-pillar-tag {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--gold-24k-light);
+        padding-top: 3px;
+      }
+
+      .impact-pillar-body {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .impact-pillar-title {
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--ink-on-dark);
+        line-height: 1.3;
+      }
+
+      .impact-pillar-copy {
+        font-size: 14.5px;
+        line-height: 1.62;
+        color: var(--ink-on-dark-soft);
+      }
+
+      /* Ideas & Dispatch — Web-Newsletter Editorial Aesthetic */
+      .dispatch-masthead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        padding: 14px 0;
+        margin-bottom: 26px;
+        border-top: 2px solid var(--ink);
+        border-bottom: 1px solid var(--glass-border-strong);
         font-size: 12.5px;
         font-weight: 500;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        text-align: center;
-        color: rgba(244, 245, 239, 0.94);
+        color: var(--ink-soft);
       }
 
-      .founder-video-footer {
-        position: relative;
-        z-index: 4;
-        flex-shrink: 0;
+      .dispatch-masthead strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .dispatch-lead {
         width: 100%;
-        min-width: 0;
-        padding: 18px 24px 22px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+        gap: clamp(24px, 3.6vw, 48px);
+        align-items: center;
+        text-align: left;
+        padding: clamp(28px, 3.4vw, 44px);
+        margin-bottom: 28px;
+        border-radius: 22px;
+        border: 1px solid var(--glass-border-strong);
+        background-color: var(--glass-surface);
+        transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+      }
+
+      .dispatch-lead:hover {
+        border-color: var(--ink);
+        background-color: rgba(242, 244, 234, 0.85);
+        transform: translateY(-2px);
+      }
+
+      .dispatch-lead-title {
+        font-size: clamp(26px, 2.8vw, 38px);
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: -0.022em;
+        color: var(--ink);
+        margin-top: 12px;
+      }
+
+      .dispatch-lead-side {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 18px;
+        padding-left: clamp(0px, 2vw, 28px);
+        border-left: 1px solid var(--glass-border);
+      }
+
+      .newsletter-bar {
+        margin-top: clamp(40px, 4.5vw, 56px);
+        padding: clamp(24px, 3vw, 36px);
+        border-radius: 20px;
+        background-color: var(--bg-deep);
+        color: var(--ink-on-dark);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+        gap: 24px 40px;
+        align-items: center;
+      }
+
+      .newsletter-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .newsletter-input {
+        flex: 1 1 220px;
+        min-width: 0;
+        height: 46px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(238, 240, 229, 0.28);
+        background-color: rgba(238, 240, 229, 0.08);
+        color: var(--ink-on-dark);
+        font-family: var(--font-ui);
+        font-size: 14.5px;
+      }
+
+      .newsletter-input::placeholder {
+        color: rgba(197, 204, 183, 0.72);
+      }
+
+      .newsletter-input:focus {
+        border-color: var(--gold-24k-light);
+        background-color: rgba(238, 240, 229, 0.14);
+      }
+
+      /* =====================================================================
+         ORGANIZATION PAGE — INSTITUTIONAL CORPORATE GOVERNANCE HIERARCHY
+         ===================================================================== */
+      .org-tier-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+        padding-bottom: 18px;
+        margin-bottom: clamp(26px, 3vw, 38px);
+        border-bottom: 1px solid var(--glass-border-strong);
+      }
+
+      .org-tier-title {
+        font-size: clamp(24px, 2.4vw, 32px);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .org-tier-note {
+        font-size: 13.5px;
+        color: var(--ink-muted);
+        letter-spacing: 0.02em;
+      }
+
+      .org-parent-banner {
+        padding: clamp(28px, 3.4vw, 44px);
+        border-radius: 22px;
+        background-color: var(--bg-deep);
+        color: var(--ink-on-dark);
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: clamp(24px, 3.5vw, 48px);
+        align-items: center;
+      }
+
+      .org-parent-mark-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        color: var(--gold-24k-light);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .org-parent-title {
+        font-size: clamp(28px, 2.8vw, 38px);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.14;
         color: var(--ink-on-dark);
       }
 
-      .founder-caption-stage {
+      .org-spine {
         display: flex;
         flex-direction: column;
-        gap: 5px;
-        min-width: 0;
-        min-height: 62px;
-        justify-content: flex-end;
+        align-items: center;
+        padding: 14px 0;
       }
 
-      .founder-caption-chapter {
-        font-size: 11.5px;
+      .org-spine-line {
+        width: 1px;
+        height: 36px;
+        background: linear-gradient(to bottom, var(--glass-border-strong), var(--accent-gold));
+      }
+
+      .org-spine-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background-color: var(--accent-gold);
+      }
+
+      .org-exec-feature {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: clamp(22px, 3vw, 38px);
+        align-items: center;
+        padding: clamp(26px, 3vw, 38px);
+        border-radius: 22px;
+        border: 1px solid var(--glass-border-strong);
+        background-color: var(--glass-surface);
+      }
+
+      .org-exec-monogram {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        background: linear-gradient(155deg, #253d30 0%, #182920 100%);
+        color: var(--gold-24k-light);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .org-exec-monogram span {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-on-dark-soft);
+      }
+
+      .org-exec-photo {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--glass-border);
+        background: linear-gradient(135deg, #c3c8af 0%, #b5bca0 100%);
+      }
+
+      .org-exec-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+      }
+
+      .org-exec-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .org-role-kicker {
+        font-size: 12px;
         font-weight: 500;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: var(--gold-24k-light);
-        overflow-wrap: break-word;
+        color: var(--accent-gold);
       }
 
-      .founder-caption-text {
-        font-size: 16.5px;
-        font-weight: 400;
-        line-height: 1.45;
-        color: #f4f5ef;
-        max-width: 46ch;
-        overflow-wrap: break-word;
+      .org-exec-name {
+        font-size: clamp(24px, 2.3vw, 32px);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        line-height: 1.15;
       }
 
-      .founder-video-controls {
+      .org-exec-subrole {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink-soft);
+      }
+
+      .org-md-card {
+        display: grid;
+        grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+        gap: clamp(20px, 3vw, 40px);
+        align-items: center;
+        padding: clamp(24px, 2.8vw, 34px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border-strong);
+        background-color: var(--glass-surface);
+      }
+
+      .org-csuite-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(18px, 2.4vw, 28px);
+      }
+
+      .org-officer-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: clamp(24px, 2.6vw, 32px);
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        background-color: var(--glass-surface);
+        transition: border-color 180ms var(--ease-out);
+      }
+
+      .org-officer-card:hover {
+        border-color: var(--glass-border-strong);
+      }
+
+      .org-officer-top {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 12px;
-        width: 100%;
-        min-width: 0;
-        padding-top: 10px;
-        border-top: 1px solid rgba(238, 240, 229, 0.18);
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--glass-border);
       }
 
-      .fvid-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 999px;
-        display: inline-flex;
+      .org-officer-code {
+        font-family: var(--font-metric);
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent-gold);
+      }
+
+      .org-officer-scope {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .org-officer-title {
+        font-size: clamp(20px, 1.8vw, 24px);
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+        line-height: 1.24;
+      }
+
+      /* External Board Members (EBM / Trustees) — Strictly Text-Only Rows (No Photos/Avatars) */
+      .org-ebm-grid {
+        border-top: 1px solid var(--glass-border-strong);
+      }
+
+      .org-ebm-row {
+        display: grid;
+        grid-template-columns: minmax(180px, 0.34fr) minmax(160px, 0.24fr) minmax(0, 0.42fr);
+        gap: 12px 28px;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--glass-border);
+        align-items: baseline;
+      }
+
+      .org-ebm-name {
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .org-ebm-designation {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent-gold);
+      }
+
+      .org-ebm-role {
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--ink-soft);
+      }
+
+      /* Branch Directors (M1, MX, The Studio) */
+      .org-directors-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(18px, 2.2vw, 26px);
+      }
+
+      .org-director-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 26px;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        background-color: var(--glass-surface);
+        transition: border-color 180ms var(--ease-out);
+      }
+
+      .org-director-card:hover {
+        border-color: var(--glass-border-strong);
+      }
+
+      .org-director-title {
+        font-size: 21px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      /* Partners & Investors Logo Grid */
+      .org-partners-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .partner-logo-tile {
+        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        background-color: rgba(238, 240, 229, 0.14);
-        border: 1px solid rgba(238, 240, 229, 0.22);
-        color: #f4f5ef;
-        flex-shrink: 0;
-        transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+        gap: 10px;
+        min-height: 112px;
+        padding: 22px 18px;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        background-color: var(--glass-surface);
+        color: var(--ink-soft);
+        transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out), background-color 180ms var(--ease-out);
       }
 
-      .fvid-btn:hover {
-        background-color: rgba(238, 240, 229, 0.24);
-        border-color: rgba(238, 240, 229, 0.45);
+      .partner-logo-tile:hover {
+        border-color: var(--glass-border-strong);
+        color: var(--ink);
+        background-color: rgba(242, 244, 234, 0.8);
       }
 
-      .fvid-progress-track {
-        position: relative;
-        flex: 1 1 auto;
-        min-width: 0;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        cursor: pointer;
+      .partner-logo-svg {
+        height: 26px;
+        width: auto;
+        max-width: 100%;
+        display: block;
       }
 
-      .fvid-progress-rail {
-        position: relative;
-        width: 100%;
-        height: 4px;
-        border-radius: 999px;
-        background-color: rgba(238, 240, 229, 0.24);
-        overflow: hidden;
-      }
-
-      .fvid-progress-fill {
-        height: 100%;
-        width: 0%;
-        border-radius: 999px;
-        background-color: var(--gold-24k-light);
-        transition: width 90ms linear;
-      }
-
-      .fvid-time {
-        font-family: var(--font-metric);
-        font-size: 13px;
-        font-variant-numeric: tabular-nums;
-        color: rgba(238, 240, 229, 0.86);
-        white-space: nowrap;
-        flex-shrink: 0;
-        min-width: 72px;
-        text-align: right;
+      .partner-logo-cat {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
       }
 
       /* Stories Editorial Cards */
@@ -1858,6 +2696,10 @@
         gap: 14px;
       }
 
+      .split-2 .group-child-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .group-child-node {
         padding: 18px;
         border-radius: 14px;
@@ -2035,6 +2877,212 @@
       }
 
       /* =====================================================================
+         JOIN OUR COMMUNITY MODAL POPUP
+         ===================================================================== */
+      .community-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(16px, 4vw, 32px);
+        background-color: rgba(18, 31, 24, 0.58);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 220ms var(--ease-out);
+      }
+
+      .community-modal-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .community-modal {
+        width: 100%;
+        max-width: 560px;
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        border-radius: 24px;
+        border: 1px solid rgba(238, 240, 229, 0.18);
+        background-color: var(--bg-linen);
+        box-shadow: 0 28px 70px rgba(14, 24, 18, 0.36);
+        transform: translateY(14px) scale(0.985);
+        transition: transform 260ms var(--ease-out);
+      }
+
+      .community-modal-backdrop.is-open .community-modal {
+        transform: translateY(0) scale(1);
+      }
+
+      .community-modal-head {
+        position: relative;
+        padding: clamp(26px, 3.2vw, 36px) clamp(24px, 3.2vw, 36px) clamp(22px, 2.8vw, 30px);
+        background-color: var(--bg-deep);
+        color: var(--ink-on-dark);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .community-modal-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .community-modal-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 11.5px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--gold-24k-light);
+      }
+
+      .community-modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(238, 240, 229, 0.22);
+        background-color: rgba(238, 240, 229, 0.08);
+        color: var(--ink-on-dark);
+        flex-shrink: 0;
+        transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+      }
+
+      .community-modal-close:hover {
+        background-color: rgba(238, 240, 229, 0.18);
+        border-color: rgba(238, 240, 229, 0.45);
+      }
+
+      .community-modal-title {
+        font-size: clamp(25px, 2.6vw, 32px);
+        font-weight: 500;
+        line-height: 1.14;
+        letter-spacing: -0.022em;
+        color: var(--ink-on-dark);
+      }
+
+      .community-modal-desc {
+        font-size: 15px;
+        line-height: 1.62;
+        color: var(--ink-on-dark-soft);
+      }
+
+      .community-modal-body {
+        padding: clamp(22px, 3vw, 30px) clamp(24px, 3.2vw, 36px) clamp(24px, 3vw, 32px);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .community-modal-label {
+        font-size: 11.5px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent-gold);
+      }
+
+      .community-channel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .community-channel-link {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        grid-template-areas:
+          'icon title cta'
+          'icon desc cta';
+        column-gap: 14px;
+        row-gap: 2px;
+        align-items: center;
+        padding: 15px 18px;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border-strong);
+        background-color: var(--glass-surface);
+        color: var(--ink);
+        transition:
+          border-color 180ms var(--ease-out),
+          background-color 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
+      }
+
+      .community-channel-link:hover {
+        border-color: var(--ink);
+        background-color: rgba(244, 246, 238, 0.88);
+        transform: translateY(-1px);
+      }
+
+      .community-channel-icon {
+        grid-area: icon;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background-color: var(--btn-dark);
+        color: var(--btn-light-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .community-channel-name {
+        grid-area: title;
+        font-size: 15.5px;
+        font-weight: 500;
+        color: var(--ink);
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      .community-channel-sub {
+        grid-area: desc;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        line-height: 1.42;
+      }
+
+      .community-channel-cta {
+        grid-area: cta;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        padding: 0 15px;
+        border-radius: 999px;
+        background-color: var(--btn-dark);
+        color: var(--btn-light-ink);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .community-modal-foot {
+        padding-top: 10px;
+        border-top: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      /* =====================================================================
          PERSISTENT ARCHITECTURAL FOOTER
          ===================================================================== */
       .site-footer {
@@ -2150,11 +3198,11 @@
         }
 
         .nav {
-          gap: clamp(16px, 2.2vw, 28px);
+          gap: clamp(12px, 1.6vw, 22px);
         }
 
         .nav-link {
-          font-size: clamp(14px, 1.35vw, 16px);
+          font-size: clamp(13px, 1.25vw, 15px);
         }
 
         .pill-btn {
@@ -2234,15 +3282,13 @@
          RESPONSIVE: TABLET & MOBILE GRIDS (< 1024px / < 900px)
          ===================================================================== */
       @media (max-width: 1024px) {
-        .principles-grid {
+        .group-child-grid,
+        .org-partners-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .group-child-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .stories-grid {
+        .stories-grid,
+        .org-directors-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
@@ -2251,7 +3297,7 @@
         }
       }
 
-      @media (max-width: 900px) {
+      @media (max-width: 960px) {
         .header-inner {
           grid-template-columns: 1fr auto;
         }
@@ -2264,33 +3310,50 @@
         .burger-btn {
           display: inline-flex;
         }
+      }
 
+      @media (max-width: 900px) {
         .split-2,
         .founder-grid,
+        .founder-note-grid,
+        .yt-address-grid,
+        .philosophy-stage,
         .venture-hero-grid,
         .ventures-grid,
-        .triptych,
+        .venture-editorial-row,
+        .venture-editorial-row--reverse,
         .editorial-list,
         .tracks-grid,
-        .sibling-grid {
+        .sibling-grid,
+        .dispatch-lead,
+        .newsletter-bar,
+        .org-parent-banner,
+        .org-md-card,
+        .org-csuite-grid,
+        .org-directors-grid,
+        .cac-grid {
           grid-template-columns: minmax(0, 1fr);
         }
 
-        .founder-video-card {
-          width: 100%;
-          max-width: 100%;
-          min-width: 0;
-          min-height: 370px;
-          aspect-ratio: auto;
+        .cac-vitrine {
+          justify-self: center;
+          max-width: 310px;
         }
 
-        .triptych-col {
-          padding: 24px 0;
+        .venture-editorial-row--reverse .venture-editorial-media {
+          order: 0;
         }
 
-        .triptych-col:not(:last-child) {
-          border-right: 0;
-          border-bottom: 1px solid var(--glass-border);
+        .dispatch-lead-side {
+          padding-left: 0;
+          padding-top: 18px;
+          border-left: 0;
+          border-top: 1px solid var(--glass-border);
+        }
+
+        .org-ebm-row {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
         }
       }
 
@@ -2300,77 +3363,37 @@
           gap: 20px;
         }
 
-        .founder-bio-row {
+        .founder-bio-row,
+        .org-exec-feature {
           grid-template-columns: minmax(0, 1fr);
           gap: 18px;
         }
 
-        .founder-portrait {
+        .founder-portrait,
+        .org-exec-photo {
           width: 100%;
           max-width: none;
           height: 265px;
           aspect-ratio: auto;
         }
 
-        .founder-portrait img {
+        .founder-portrait img,
+        .org-exec-photo img {
           object-position: center 20%;
         }
 
-        .founder-video-card {
-          min-height: 340px;
+        .org-exec-monogram {
+          aspect-ratio: auto;
+          min-height: 140px;
         }
 
-        .founder-play-overlay {
-          min-height: 156px;
-          padding: 22px 16px 8px;
-          gap: 10px;
-        }
-
-        .founder-play-circle {
-          width: 64px;
-          height: 64px;
-        }
-
-        .founder-play-label {
-          font-size: 11.5px;
-          letter-spacing: 0.12em;
-        }
-
-        .founder-video-footer {
-          padding: 14px 16px 16px;
-          gap: 10px;
-        }
-
-        .founder-caption-stage {
-          min-height: 54px;
-        }
-
-        .founder-caption-chapter {
-          font-size: 10.5px;
-          letter-spacing: 0.11em;
-        }
-
-        .founder-caption-text {
-          font-size: 14.5px;
-          line-height: 1.42;
-        }
-
-        .founder-video-controls {
+        .manifesto-row,
+        .mandate-row,
+        .impact-pillar-row {
+          grid-template-columns: minmax(0, 1fr);
           gap: 8px;
-          padding-top: 8px;
         }
 
-        .fvid-btn {
-          width: 34px;
-          height: 34px;
-        }
-
-        .fvid-time {
-          font-size: 11.5px;
-          min-width: 62px;
-        }
-
-        .principles-grid,
         .stories-grid,
         .stories-grid--two,
         .group-child-grid,
@@ -2382,6 +3405,79 @@
         .ledger-row {
           grid-template-columns: minmax(0, 1fr);
           gap: 6px;
+        }
+
+        .community-modal-head {
+          padding: 22px 20px 18px;
+          gap: 10px;
+        }
+
+        .community-modal-title {
+          font-size: 24px;
+        }
+
+        .community-modal-desc {
+          font-size: 14px;
+          line-height: 1.56;
+        }
+
+        .community-modal-body {
+          padding: 18px 20px 22px;
+        }
+
+        .community-channel-link {
+          grid-template-columns: 36px minmax(0, 1fr) auto;
+          grid-template-areas:
+            'icon title cta'
+            'desc desc desc';
+          column-gap: 11px;
+          row-gap: 9px;
+          padding: 14px 14px;
+        }
+
+        .community-channel-icon {
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+        }
+
+        .community-channel-name {
+          font-size: 15px;
+        }
+
+        .community-channel-sub {
+          font-size: 13px;
+          line-height: 1.45;
+        }
+
+        .community-channel-cta {
+          height: 32px;
+          padding: 0 14px;
+          font-size: 12.5px;
+        }
+
+        .cta-pair-row {
+          flex-wrap: nowrap;
+          gap: 10px;
+          width: 100%;
+        }
+
+        .cta-pair-row .btn-ui {
+          flex: 1 1 0;
+          min-width: 0;
+          height: 44px;
+          padding: 0 10px;
+          font-size: clamp(12px, 3.2vw, 13.5px);
+          white-space: nowrap;
+        }
+
+        .inline-link-pair {
+          flex-wrap: nowrap !important;
+          gap: 14px !important;
+        }
+
+        .inline-link-pair .text-link {
+          font-size: clamp(12.5px, 3.3vw, 14px);
         }
       }
 
@@ -2450,14 +3546,22 @@
           margin-bottom: 20px;
         }
 
+        .hero-cta-row {
+          flex-wrap: nowrap;
+          gap: clamp(10px, 3.4vw, 20px);
+          width: 100%;
+        }
+
         .cta-btn {
-          height: 46px;
-          padding: 0 24px;
-          font-size: 15px;
+          height: 42px;
+          padding: 0 clamp(14px, 4vw, 22px);
+          font-size: clamp(13px, 3.4vw, 15px);
         }
 
         .hero-inline-link {
-          font-size: 14.5px;
+          font-size: clamp(13px, 3.4vw, 15px);
+          white-space: nowrap;
+          flex-shrink: 0;
         }
 
         .metrics-col {
@@ -2499,9 +3603,35 @@
           position: relative;
           inset: auto;
           flex: 1 1 auto;
-          min-height: clamp(280px, 42vh, 420px);
+          min-height: clamp(340px, 46vh, 460px);
           width: 100%;
           overflow: hidden;
+        }
+
+        .scene::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 78px;
+          z-index: 3;
+          pointer-events: none;
+          background: linear-gradient(
+            to bottom,
+            var(--bg-wall) 0%,
+            rgba(203, 207, 184, 0.86) 32%,
+            rgba(203, 207, 184, 0.36) 68%,
+            rgba(203, 207, 184, 0) 100%
+          );
+          backdrop-filter: blur(7px);
+          -webkit-backdrop-filter: blur(7px);
+          -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%);
+        }
+
+        .scene-stage-inner {
+          transform: scale(1.03);
         }
 
         .scene-media {
@@ -2509,20 +3639,22 @@
           bottom: 0;
           left: 50%;
           transform: translateX(-50%);
-          height: 122%;
+          height: 100%;
           width: auto;
           aspect-ratio: 1376 / 768;
           min-width: 100%;
           -webkit-mask-image: linear-gradient(
             to bottom,
             transparent 0%,
-            #000 18%,
+            rgba(0, 0, 0, 0.72) 11%,
+            #000 22%,
             #000 100%
           );
           mask-image: linear-gradient(
             to bottom,
             transparent 0%,
-            #000 18%,
+            rgba(0, 0, 0, 0.72) 11%,
+            #000 22%,
             #000 100%
           );
         }
@@ -2554,11 +3686,72 @@
         .mesh-rig {
           opacity: 1 !important;
         }
+
+        .preloader-bar-fill {
+          transform: scaleY(1) !important;
+          opacity: 1 !important;
+        }
       }
     </style>
   </head>
 
   <body>
+    <!-- Full-Screen Logo-Only 4-Bar Preloader (Deep Forest + 24k Gold / Warm Linen) -->
+    <div
+      class="site-preloader"
+      id="sitePreloader"
+      role="status"
+      aria-label="Loading MACLIEVER"
+    >
+      <svg
+        class="preloader-mark"
+        viewBox="0 0 198 270"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="preloaderGoldLinen" gradientUnits="userSpaceOnUse" x1="0" y1="270" x2="0" y2="0">
+            <stop offset="0%" stop-color="#D89616" />
+            <stop offset="48%" stop-color="#E7C268" />
+            <stop offset="100%" stop-color="#EEF0E5" />
+          </linearGradient>
+          <clipPath id="plBar1">
+            <path d="M0 0L31.5 28.5V232.5H0Z" />
+          </clipPath>
+          <clipPath id="plBar2">
+            <path d="M53.5 48.5L85 77V248H67.5A14 14 0 0 1 53.5 234Z" />
+          </clipPath>
+          <clipPath id="plBar3">
+            <path d="M113 77L144.5 48.5V270H113Z" />
+          </clipPath>
+          <clipPath id="plBar4">
+            <path d="M166.5 28.5L198 0V232.5H166.5Z" />
+          </clipPath>
+        </defs>
+
+        <!-- Faint Warm Linen Track Silhouette -->
+        <g class="preloader-track">
+          <path d="M0 0L31.5 28.5V232.5H0Z" />
+          <path d="M53.5 48.5L85 77V248H67.5A14 14 0 0 1 53.5 234Z" />
+          <path d="M113 77L144.5 48.5V270H113Z" />
+          <path d="M166.5 28.5L198 0V232.5H166.5Z" />
+        </g>
+
+        <!-- Sequential Bottom-to-Top Filling Bars -->
+        <g clip-path="url(#plBar1)">
+          <rect class="preloader-bar-fill preloader-bar-fill--1" x="0" y="0" width="31.5" height="232.5" />
+        </g>
+        <g clip-path="url(#plBar2)">
+          <rect class="preloader-bar-fill preloader-bar-fill--2" x="53.5" y="48.5" width="31.5" height="199.5" />
+        </g>
+        <g clip-path="url(#plBar3)">
+          <rect class="preloader-bar-fill preloader-bar-fill--3" x="113" y="48.5" width="31.5" height="221.5" />
+        </g>
+        <g clip-path="url(#plBar4)">
+          <rect class="preloader-bar-fill preloader-bar-fill--4" x="166.5" y="0" width="31.5" height="232.5" />
+        </g>
+      </svg>
+    </div>
     <!-- ===================================================================
          PERSISTENT 3-ZONE STICKY HEADER
          =================================================================== -->
@@ -2596,22 +3789,27 @@
           <a href="#/about" class="nav-link anim-intro" data-anim="header" data-nav="about">
             About
           </a>
-          <a href="#/ventures" class="nav-link anim-intro" data-anim="header" data-nav="ventures">
-            Ventures
+          <a
+            href="#/operating-model"
+            class="nav-link anim-intro"
+            data-anim="header"
+            data-nav="operating-model"
+          >
+            Operating Model
+          </a>
+          <a
+            href="#/organization"
+            class="nav-link anim-intro"
+            data-anim="header"
+            data-nav="organization"
+          >
+            Organization
           </a>
           <a href="#/impact" class="nav-link anim-intro" data-anim="header" data-nav="impact">
             Impact
           </a>
           <a href="#/stories" class="nav-link anim-intro" data-anim="header" data-nav="stories">
-            Stories
-          </a>
-          <a
-            href="#/partnerships"
-            class="nav-link anim-intro"
-            data-anim="header"
-            data-nav="partnerships"
-          >
-            Partnerships
+            Dispatch
           </a>
         </nav>
 
@@ -2643,6 +3841,10 @@
     <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile Navigation" aria-hidden="true">
       <a href="#/" class="mobile-menu-link">Home</a>
       <a href="#/about" class="mobile-menu-link">About &amp; Philosophy</a>
+      <a href="#/operating-model" class="mobile-menu-link">Operating Model</a>
+      <a href="#/organization" class="mobile-menu-link">Organization</a>
+      <a href="#/impact" class="mobile-menu-link">Impact &amp; Community</a>
+      <a href="#/stories" class="mobile-menu-link">Ideas &amp; Dispatch</a>
       <a href="#/ventures" class="mobile-menu-link">Our Ventures</a>
       <div class="mobile-menu-subgrid" aria-label="Subsidiary Ventures">
         <a href="#/ventures/m1" class="mobile-menu-sublink">M1 · Healthcare</a>
@@ -2650,8 +3852,6 @@
         <a href="#/ventures/machenry-foundation" class="mobile-menu-sublink">MacHenry Foundation</a>
         <a href="#/ventures/m-studios" class="mobile-menu-sublink">M-Studios · Media</a>
       </div>
-      <a href="#/impact" class="mobile-menu-link">Impact</a>
-      <a href="#/stories" class="mobile-menu-link">Stories</a>
       <a href="#/partnerships" class="mobile-menu-link">Partnerships &amp; Careers</a>
       <div class="mobile-menu-actions">
         <a href="#/contact" class="btn-ui pill-dark">Contact Us</a>
@@ -2699,10 +3899,16 @@
                   <a href="#/ventures" class="pill-btn pill-dark cta-btn">
                     Explore Our Ventures
                   </a>
-                  <a href="#/about" class="hero-inline-link">
-                    Our Philosophy
+                  <button
+                    type="button"
+                    class="hero-inline-link"
+                    id="openCommunityModalBtn"
+                    aria-haspopup="dialog"
+                    aria-controls="communityModal"
+                  >
+                    Join Our Community
                     <span aria-hidden="true">→</span>
-                  </a>
+                  </button>
                 </div>
               </div>
 
@@ -2845,9 +4051,13 @@
                     <span class="ledger-val">macliever.com</span>
                   </div>
                 </div>
-                <div style="margin-top: 26px">
+                <div style="margin-top: 26px; display: flex; flex-wrap: wrap; gap: 22px; align-items: center">
                   <a href="#/about" class="text-link">
-                    Read Full Group Overview &amp; Governance
+                    Explore Philosophy &amp; Ventures
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <a href="#/organization" class="text-link">
+                    Leadership &amp; Organization
                     <span aria-hidden="true">→</span>
                   </a>
                 </div>
@@ -2856,61 +4066,469 @@
           </div>
         </section>
 
-        <!-- 03. Brand Philosophy & Five Principles -->
-        <section class="section section--wall">
+        <!-- 03. Founder's YouTube Address (Standard YouTube Embed tied directly to YouTube views) -->
+        <section
+          class="section section--wall"
+          id="founder-message"
+          aria-label="Founder’s Address — Dr. MacHenry Jacobs, Pharm.D"
+        >
           <div class="container">
-            <div class="section-header-row">
-              <div>
-                <p class="section-kicker">02 · Brand Philosophy</p>
-                <h2 class="section-title section-title--wide">
-                  Believe. Build. Impact.
+            <div class="yt-address-grid">
+              <div class="yt-address-copy">
+                <p class="section-kicker" style="margin-bottom: 0">
+                  Founder’s Address · MACLIEVER
+                </p>
+                <h2 class="section-title">
+                  A message from our Founder.
                 </h2>
+                <p class="section-lead">
+                  Dr. MacHenry Jacobs, Pharm.D shares the conviction behind MACLIEVER—why we build
+                  across healthcare, technology, creative media and community impact from Nigeria
+                  for Africa.
+                </p>
+                <blockquote class="yt-address-quote">
+                  “Meaningful possibilities become real when people commit to disciplined
+                  execution.”
+                </blockquote>
+                <div class="inline-link-pair" style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 6px">
+                  <a href="#/about" class="text-link">
+                    Read the Founder’s Note
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="text-link"
+                    data-open-community
+                    aria-haspopup="dialog"
+                    aria-controls="communityModal"
+                  >
+                    Our Community
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
               </div>
-              <p class="section-lead" style="max-width: 48ch">
-                MACLIEVER exists to move beyond inspiration alone and turn belief in people,
-                technology and enterprise into practical, sustainable building.
-              </p>
-            </div>
 
-            <div class="triptych">
-              <div class="triptych-col">
-                <span class="triptych-num">01</span>
-                <h3 class="triptych-title">Believe.</h3>
-                <p class="triptych-copy">
-                  Every meaningful journey begins with a possibility worth believing in. People,
-                  ideas and possibilities deserve the opportunity to become real.
-                </p>
-              </div>
-              <div class="triptych-col">
-                <span class="triptych-num">02</span>
-                <h3 class="triptych-title">Build.</h3>
-                <p class="triptych-copy">
-                  We bring people, ideas and disciplined execution together to create ventures,
-                  products and platforms that respond to real needs.
-                </p>
-              </div>
-              <div class="triptych-col">
-                <span class="triptych-num">03</span>
-                <h3 class="triptych-title">Impact.</h3>
-                <p class="triptych-copy">
-                  We work toward outcomes that matter to customers, communities and the wider
-                  economy through responsible growth and useful innovation.
-                </p>
+              <div class="yt-embed-shell">
+                <div class="yt-embed-ratio">
+                  <!-- Replace M7lc1UVf-VE below with your official MACLIEVER YouTube VIDEO_ID -->
+                  <iframe
+                    id="founderYoutubeIframe"
+                    src="https://www.youtube.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1"
+                    title="MACLIEVER — Founder’s Address by Dr. MacHenry Jacobs, Pharm.D"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+                <div class="yt-embed-meta">
+                  <span>
+                    <strong>Dr. MacHenry Jacobs, Pharm.D</strong> · Founder &amp; CEO, MACLIEVER
+                  </span>
+                  <a
+                    href="https://www.youtube.com/watch?v=M7lc1UVf-VE"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Watch on YouTube ↗
+                  </a>
+                </div>
               </div>
             </div>
-
-            <div class="principles-grid" id="homePrinciplesGrid"></div>
           </div>
         </section>
 
-        <!-- 03. Founder Section (Mac Henry Jacobs & Interactive Founder Video Card) -->
-        <section class="section section--linen" id="founder-section" aria-label="Founder — Mac Henry Jacobs">
+        <!-- 04. Corporate Registration & CAC Certificate (Half-Visible / Half-Blurred Archival Preview) -->
+        <section
+          class="section section--linen"
+          id="cac-registration"
+          aria-label="Corporate Affairs Commission Registration"
+        >
           <div class="container">
-            <div class="founder-grid">
-              <!-- Left Card: Founder Profile -->
+            <div class="cac-grid">
+              <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
+                <p class="section-kicker" style="margin-bottom: 0">
+                  Corporate Registration · Nigeria
+                </p>
+                <h2 class="section-title">
+                  Registered &amp; built on institutional trust.
+                </h2>
+                <p class="section-lead">
+                  MACLIEVER is formally incorporated under the laws of the Federal Republic of
+                  Nigeria through the Corporate Affairs Commission (CAC). Transparent corporate
+                  standing and regulatory discipline form the foundation of every venture we build.
+                </p>
+
+                <div class="cac-meta-strip">
+                  <div class="cac-meta-item">
+                    <span class="cac-meta-key">Registered Entity</span>
+                    <span class="cac-meta-val">MACLIEVER NIG LTD</span>
+                  </div>
+                  <div class="cac-meta-item">
+                    <span class="cac-meta-key">RC Number</span>
+                    <span class="cac-meta-val">9616730</span>
+                  </div>
+                  <div class="cac-meta-item">
+                    <span class="cac-meta-key">Registry</span>
+                    <span class="cac-meta-val">Corporate Affairs Commission (CAC)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cac-vitrine" aria-label="MACLIEVER NIG LTD CAC Certificate preview with PDF download">
+                <div class="cac-doc-frame">
+                  <!-- Bespoke Archival Cream/Gold/Deep-Forest CAC Certificate Preview -->
+                  <svg
+                    class="cac-cert-svg"
+                    viewBox="0 0 360 428"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <rect width="360" height="428" fill="#f7f4ea" />
+                    <rect x="12" y="12" width="336" height="404" rx="4" fill="none" stroke="#1e3227" stroke-width="1.6" opacity="0.45" />
+                    <rect x="18" y="18" width="324" height="392" rx="2" fill="none" stroke="#9b8a3e" stroke-width="0.9" opacity="0.7" />
+                    <!-- Archival crest emblem -->
+                    <circle cx="180" cy="56" r="21" fill="none" stroke="#1e3227" stroke-width="1.4" opacity="0.7" />
+                    <circle cx="180" cy="56" r="16" fill="rgba(30,50,39,0.08)" stroke="#9b8a3e" stroke-width="0.9" />
+                    <path d="M172 62V49l3 2.5V62h-3zm5.5-9.5l3 2.5V63h-3V52.5zm5 2.5l3-2.5V64h-3V55zm5.5-3.5l3-2.5V62h-3V51.5z" fill="#1e3227" opacity="0.82" />
+                    <!-- Top visible half typography -->
+                    <text x="180" y="96" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="600" letter-spacing="2.2" fill="#1e3227" opacity="0.78">FEDERAL REPUBLIC OF NIGERIA</text>
+                    <text x="180" y="113" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#1e3227">CORPORATE AFFAIRS COMMISSION</text>
+                    <line x1="88" y1="125" x2="272" y2="125" stroke="#9b8a3e" stroke-width="0.9" opacity="0.65" />
+                    <text x="180" y="146" text-anchor="middle" font-family="Outfit, sans-serif" font-size="13.5" font-weight="500" letter-spacing="1.6" fill="#9b8a3e">CERTIFICATE OF INCORPORATION</text>
+                    <text x="180" y="167" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="#566b5e">RC NO. 9616730 · I hereby certify that</text>
+                    <text x="180" y="193" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="16.5" font-weight="600" letter-spacing="2.6" fill="#1e3227">MACLIEVER NIG LTD</text>
+                    <line x1="72" y1="208" x2="288" y2="208" stroke="#1e3227" stroke-width="0.7" opacity="0.22" />
+                    <!-- Lower half archival body lines (artfully blurred behind frosted privacy veil) -->
+                    <rect x="64" y="226" width="232" height="6" rx="3" fill="#3f5447" opacity="0.28" />
+                    <rect x="82" y="242" width="196" height="6" rx="3" fill="#3f5447" opacity="0.24" />
+                    <rect x="58" y="258" width="244" height="6" rx="3" fill="#3f5447" opacity="0.22" />
+                    <rect x="96" y="278" width="168" height="8" rx="3" fill="#1e3227" opacity="0.3" />
+                    <rect x="74" y="300" width="212" height="5.5" rx="2.5" fill="#3f5447" opacity="0.2" />
+                    <rect x="88" y="314" width="184" height="5.5" rx="2.5" fill="#3f5447" opacity="0.18" />
+                    <circle cx="96" cy="364" r="22" fill="rgba(155,138,62,0.18)" stroke="#9b8a3e" stroke-width="1.2" opacity="0.65" />
+                    <line x1="208" y1="368" x2="292" y2="368" stroke="#1e3227" stroke-width="1" opacity="0.35" />
+                    <rect x="220" y="376" width="60" height="5" rx="2.5" fill="#3f5447" opacity="0.25" />
+                  </svg>
+
+                  <div class="cac-blur-veil" aria-hidden="true"></div>
+                  <a
+                    href="/src/assets/docs/MACLIEVER_CAC_Certificate.pdf"
+                    download="MACLIEVER_NIG_LTD_CAC_Certificate.pdf"
+                    class="cac-privacy-pill"
+                    aria-label="Download MACLIEVER NIG LTD CAC Certificate PDF"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.85"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5" />
+                      <path d="M4 16.5h12" />
+                    </svg>
+                    <span>Download CAC PDF</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05. Work With MACLIEVER (Partnership & Opportunity Invitation) -->
+        <section class="section section--wall" id="work-with-macliever">
+          <div class="container">
+            <div class="split-2">
+              <div>
+                <p class="section-kicker">Work With MACLIEVER</p>
+                <h2 class="section-title section-title--wide">
+                  Build meaningful solutions with us.
+                </h2>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
+                <p class="section-lead">
+                  We welcome people and organisations who share a belief in possibility and a
+                  commitment to building meaningful solutions. Explore partnership, investment,
+                  collaboration and career opportunities with MACLIEVER.
+                </p>
+                <div class="cta-pair-row">
+                  <a href="#/contact" class="btn-ui pill-dark">Start a Conversation</a>
+                  <a href="#/partnerships" class="btn-ui pill-outline">
+                    Partnerships &amp; Careers
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===============================================================
+           VIEW 2: ABOUT & PHILOSOPHY (#/about)
+           Includes: Corporate Intro -> Brand Philosophy -> Venture Ecosystem -> Founder's Note & Platform
+           =============================================================== -->
+      <div class="page-view" id="view-about" data-view="about">
+        <section class="page-hero">
+          <div class="container">
+            <div class="breadcrumb">
+              <a href="#/">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>About &amp; Philosophy</span>
+            </div>
+            <h1 class="page-title">
+              Shaped by possibility. Built through action.
+            </h1>
+            <p class="page-subtitle">
+              MACLIEVER is a multi-sector parent company and venture-building platform founded on
+              the belief that meaningful possibilities become real when people commit to building
+              them.
+            </p>
+          </div>
+        </section>
+
+        <!-- Brand Philosophy (Custom Interactive Horizontal Manifesto + Ruled Five Principles) -->
+        <section class="section section--linen" id="brand-philosophy">
+          <div class="container">
+            <div class="philosophy-stage">
+              <div style="display: flex; flex-direction: column; gap: 22px">
+                <p class="section-kicker" style="margin-bottom: 0">Brand Philosophy</p>
+                <h2 class="section-title">
+                  Believe. Build. Impact.
+                </h2>
+                <p class="body-prose">
+                  MACLIEVER exists to move beyond inspiration alone and turn conviction in people,
+                  technology and enterprise into practical, enduring institutions.
+                </p>
+                <blockquote class="philosophy-pullquote">
+                  “Believe in the possibility. Build what matters. Create impact that lasts.”
+                </blockquote>
+              </div>
+
+              <div class="pillar-tabs-wrap">
+                <div class="pillar-tabs" role="tablist" aria-label="MACLIEVER Philosophy Pillars">
+                  <button
+                    type="button"
+                    class="pillar-tab"
+                    role="tab"
+                    id="tab-believe"
+                    aria-selected="true"
+                    aria-controls="panel-believe"
+                    data-pillar-tab="believe"
+                  >
+                    Believe
+                  </button>
+                  <button
+                    type="button"
+                    class="pillar-tab"
+                    role="tab"
+                    id="tab-build"
+                    aria-selected="false"
+                    aria-controls="panel-build"
+                    data-pillar-tab="build"
+                  >
+                    Build
+                  </button>
+                  <button
+                    type="button"
+                    class="pillar-tab"
+                    role="tab"
+                    id="tab-impact"
+                    aria-selected="false"
+                    aria-controls="panel-impact"
+                    data-pillar-tab="impact"
+                  >
+                    Impact
+                  </button>
+                </div>
+
+                <div
+                  class="pillar-panel"
+                  role="tabpanel"
+                  id="panel-believe"
+                  aria-labelledby="tab-believe"
+                  data-pillar-panel="believe"
+                >
+                  <span class="pillar-panel-kicker">Conviction &amp; Possibility</span>
+                  <h3 class="pillar-panel-heading">
+                    Every enduring institution begins with a possibility worth taking seriously.
+                  </h3>
+                  <p class="body-prose">
+                    We recognise latent potential in people, ideas, creativity, technology and
+                    under-served markets across Nigeria and Africa. Belief is not passive optimism—it
+                    is the clarity to see what should exist before it is built.
+                  </p>
+                  <div class="pillar-panel-practice">
+                    <strong>In Practice</strong>
+                    <span>
+                      Identifying essential real-world needs across healthcare, digital
+                      infrastructure, culture and community development before committing capital.
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="pillar-panel"
+                  role="tabpanel"
+                  id="panel-build"
+                  aria-labelledby="tab-build"
+                  data-pillar-panel="build"
+                  hidden
+                >
+                  <span class="pillar-panel-kicker">Disciplined Execution</span>
+                  <h3 class="pillar-panel-heading">
+                    Turning vision into compliant, resilient operating companies.
+                  </h3>
+                  <p class="body-prose">
+                    We assemble operators, governance frameworks, technology systems and real-world
+                    operations that transform ideas into businesses capable of standing on their own
+                    merit.
+                  </p>
+                  <div class="pillar-panel-practice">
+                    <strong>In Practice</strong>
+                    <span>
+                      Structuring distinct subsidiaries—each with dedicated leadership, clear
+                      regulatory discipline and a sustainable operating model.
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="pillar-panel"
+                  role="tabpanel"
+                  id="panel-impact"
+                  aria-labelledby="tab-impact"
+                  data-pillar-panel="impact"
+                  hidden
+                >
+                  <span class="pillar-panel-kicker">Lasting Value</span>
+                  <h3 class="pillar-panel-heading">
+                    Measuring progress by outcomes that outlast short-term cycles.
+                  </h3>
+                  <p class="body-prose">
+                    We work toward tangible value for patients, customers, creators, communities and
+                    the wider African economy—grounded in ethical conduct and verified reporting.
+                  </p>
+                  <div class="pillar-panel-practice">
+                    <strong>In Practice</strong>
+                    <span>
+                      Pairing commercial operating excellence with dedicated community stewardship
+                      through the MacHenry Foundation.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: clamp(44px, 5vw, 68px)">
+              <p class="section-kicker">Guiding Principles</p>
+              <div class="principles-manifesto" id="aboutPrinciplesManifesto"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Venture Ecosystem (Placed directly after Brand Philosophy) -->
+        <section class="section section--wall" id="venture-ecosystem">
+          <div class="container">
+            <div class="section-header-row">
+              <div>
+                <p class="section-kicker">Venture Ecosystem</p>
+                <h2 class="section-title section-title--wide">
+                  Four distinct ventures, united by one purpose.
+                </h2>
+              </div>
+              <a href="#/ventures" class="btn-ui pill-outline">
+                Filter All Ventures
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="venture-editorial-list" id="aboutVenturesEditorial"></div>
+          </div>
+        </section>
+
+        <!-- Founder's Note & About the Founder -->
+        <section
+          class="section section--linen"
+          id="founder-note"
+          aria-label="Founder’s Note & About the Founder — Dr. MacHenry Chukwukadibia Jacobs, Pharm.D"
+        >
+          <div class="container">
+            <div class="founder-note-grid">
+              <!-- Left: Founder's Note (Deep Forest Editorial Essay — Compact with More Toggle) -->
+              <div class="founder-note-essay">
+                <div style="display: flex; flex-direction: column; gap: 16px">
+                  <p class="section-kicker" style="color: var(--gold-24k-light); margin-bottom: 0">
+                    Founder’s Note
+                  </p>
+                  <blockquote class="founder-note-pull">
+                    “One evening, a parent searches for an available medicine, contacts several
+                    pharmacies and still cannot find what they need. Sometimes, the problem isn’t
+                    the medicine; it’s access.”
+                  </blockquote>
+                  <div class="founder-note-body">
+                    <p>This is one of the realities that inspired my vision for MACLIEVER.</p>
+                    <p>
+                      I believe meaningful businesses should do more than generate value; they
+                      should solve problems that matter. MACLIEVER was founded on this conviction:
+                      bringing people, ideas and innovation together to create practical solutions
+                      across different industries.
+                    </p>
+
+                    <div class="founder-expand-body" id="founderNoteMore" hidden>
+                      <p>
+                        As a Doctor of Pharmacy graduate, I understand the importance of accessible
+                        pharmaceutical services. This understanding drives MACLIEVER ONE, our
+                        developing healthcare technology platform, designed to connect patients with
+                        pharmacies and healthcare professionals through convenient medication
+                        access, professional support and delivery services.
+                      </p>
+                      <p>
+                        We recognize that healthcare requires more than convenience. It demands
+                        trust, responsibility and professional oversight. These principles remain
+                        central to what we are building.
+                      </p>
+                      <p>
+                        Our ambition extends beyond healthcare. We envision MACLIEVER as a growing
+                        ecosystem of businesses, people and ideas committed to creating meaningful
+                        impact.
+                      </p>
+                      <p>
+                        I invite you to be part of this journey as a partner, professional, investor
+                        or supporter.
+                      </p>
+                      <p>
+                        We are not simply building companies; we are building solutions that matter.
+                      </p>
+                      <p>Welcome to MACLIEVER.</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="expand-toggle-btn expand-toggle-btn--light"
+                      data-expand-target="founderNoteMore"
+                      aria-expanded="false"
+                      aria-controls="founderNoteMore"
+                    >
+                      More
+                    </button>
+                  </div>
+                </div>
+
+                <div class="founder-note-sig">
+                  <strong>Dr. MacHenry Chukwukadibia Jacobs, Pharm.D</strong>
+                  <span>Founder &amp; CEO, MACLIEVER</span>
+                </div>
+              </div>
+
+              <!-- Right: About the Founder / A Founder-Led Venture Platform (Compact with More Toggle) -->
               <article class="founder-card">
                 <div class="founder-card-head">
-                  <p class="section-kicker" style="margin-bottom: 0">03 · Founder · MACLIEVER</p>
+                  <p class="section-kicker" style="margin-bottom: 0">About the Founder · MACLIEVER</p>
                   <h2 class="founder-card-title">A Founder-Led Venture Platform</h2>
                 </div>
 
@@ -2918,26 +4536,41 @@
                   <div class="founder-portrait">
                     <img
                       src="/src/assets/images/macliever_founder_portrait_1798297796177.jpg"
-                      alt="Editorial portrait of Mac Henry Jacobs, Founder of MACLIEVER"
+                      alt="Editorial portrait of Dr. MacHenry Chukwukadibia Jacobs, Pharm.D, Founder of MACLIEVER"
                       referrerpolicy="no-referrer"
                       loading="lazy"
                     />
                   </div>
 
                   <div class="founder-bio-text">
-                    <h3 class="founder-name">Dr MacHenry Jacobs</h3>
-                    <p class="founder-role">Founder &amp; Chief Executive · MACLIEVER</p>
+                    <h3 class="founder-name">Dr. MacHenry Chukwukadibia Jacobs, Pharm.D</h3>
+                    <p class="founder-role">Pharmacy Graduate | Entrepreneur | Healthcare Innovator</p>
                     <p class="founder-para">
-                      MACLIEVER is a founder-led parent company and venture-building platform built
-                      on a simple conviction: meaningful possibilities become real when people
-                      commit to disciplined execution.
+                      Dr. MacHenry Jacobs C. is a Doctor of Pharmacy graduate, entrepreneur and
+                      technology professional. A former Students’ Union Government President at
+                      Gregory University, Uturu, he brings experience in institutional leadership,
+                      pharmaceutical practice, marketing and web development.
                     </p>
-                    <p class="founder-para">
-                      Guided from Nigeria with Africa as our wider growth horizon, Mac Henry Jacobs
-                      leads the group’s long-term vision across healthcare access, technology,
-                      creative media and community impact—building enduring institutions grounded
-                      in trust.
-                    </p>
+
+                    <div class="founder-expand-body" id="aboutFounderMore" hidden>
+                      <p class="founder-para">
+                        He currently serves as Head Marketing Director and Web Developer at C28
+                        Studios. He is also the founder of MACLIEVER GROUPS and leads the
+                        development of MACLIEVER ONE, a healthcare technology platform focused on
+                        improving access to pharmaceutical services and general healthcare through
+                        digital solutions.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="expand-toggle-btn expand-toggle-btn--dark"
+                      data-expand-target="aboutFounderMore"
+                      aria-expanded="false"
+                      aria-controls="aboutFounderMore"
+                    >
+                      More
+                    </button>
                   </div>
                 </div>
 
@@ -2952,7 +4585,7 @@
                       <rect x="2.5" y="2.5" width="15" height="15" rx="2.5" />
                       <path d="M6.5 8.5v5.5M6.5 6.2v.1M10 14v-3.2a2 2 0 0 1 4 0V14" />
                     </svg>
-                    <span>LinkedIn →</span>
+                    <span>LinkedIn</span>
                   </a>
                   <a
                     href="https://www.instagram.com"
@@ -2965,7 +4598,7 @@
                       <circle cx="10" cy="10" r="3.4" />
                       <circle cx="14.2" cy="5.8" r="0.6" fill="currentColor" stroke="none" />
                     </svg>
-                    <span>Instagram →</span>
+                    <span>Instagram</span>
                   </a>
                   <a
                     href="https://x.com"
@@ -2976,7 +4609,7 @@
                     <svg class="founder-link-icon" viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M4 4l12 12M16 4 4 16" />
                     </svg>
-                    <span>X →</span>
+                    <span>X</span>
                   </a>
                   <button
                     type="button"
@@ -2988,277 +4621,104 @@
                       <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
                       <path d="M3.5 5.5 10 10.5l6.5-5" />
                     </svg>
-                    <span>Direct Enquiry →</span>
+                    <span>Direct Enquiry</span>
                   </button>
                 </div>
               </article>
+            </div>
+          </div>
+        </section>
+      </div>
 
-              <!-- Right Card: Clean Equal-Height Rectangular Founder Video Player -->
-              <div
-                class="founder-video-card"
-                id="founderVideoCard"
-                aria-label="Founder video message from Mac Henry Jacobs"
-              >
-                <div class="founder-video-media">
-                  <img
-                    class="founder-video-poster"
-                    id="founderVideoPoster"
-                    src="/src/assets/images/macliever_founder_video_still_1798297798712.jpg"
-                    alt="Mac Henry Jacobs speaking in the sunlit MACLIEVER studio"
-                    referrerpolicy="no-referrer"
-                    loading="lazy"
-                  />
-                  <video
-                    class="founder-video-native"
-                    id="founderVideoNative"
-                    playsinline
-                    preload="metadata"
-                    poster="/src/assets/images/macliever_founder_video_still_1798297798712.jpg"
-                  ></video>
+      <!-- ===============================================================
+           VIEW 2B: GROUP OPERATING MODEL (#/operating-model)
+           =============================================================== -->
+      <div class="page-view" id="view-operating-model" data-view="operating-model">
+        <section class="page-hero">
+          <div class="container">
+            <div class="breadcrumb">
+              <a href="#/">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Operating Model</span>
+            </div>
+            <h1 class="page-title">
+              Parent stewardship. Subsidiary clarity.
+            </h1>
+            <p class="page-subtitle">
+              MACLIEVER operates as a disciplined parent holding and venture-building platform—giving
+              each subsidiary the focus to serve its own market while anchoring the entire group in
+              shared governance, capital stewardship and strategic ambition.
+            </p>
+          </div>
+        </section>
+
+        <section class="section section--linen">
+          <div class="container">
+            <div class="split-2">
+              <div style="display: flex; flex-direction: column; gap: 24px">
+                <div>
+                  <p class="section-kicker">Group Architecture</p>
+                  <h2 class="section-title">
+                    How the parent company supports its ventures.
+                  </h2>
+                  <p class="body-prose" style="margin-top: 16px">
+                    Rather than blending distinct industries into one undifferentiated brand,
+                    MACLIEVER separates parent-level stewardship from subsidiary operating
+                    execution. Each operating arm builds its own clinical, technical or creative
+                    depth while drawing on group-wide standards.
+                  </p>
                 </div>
 
-                <div class="founder-video-scrim" aria-hidden="true"></div>
-
-                <button
-                  type="button"
-                  class="founder-play-overlay"
-                  id="founderPlayOverlay"
-                  aria-label="Play founder message from Mac Henry Jacobs"
-                >
-                  <span class="founder-play-circle" aria-hidden="true">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M7.5 5.2v13.6L19 12 7.5 5.2Z" />
-                    </svg>
-                  </span>
-                  <span class="founder-play-label" id="founderPlayLabel">
-                    Play Founder’s Message
-                  </span>
-                </button>
-
-                <div class="founder-video-footer">
-                  <div class="founder-caption-stage" aria-live="polite">
-                    <span class="founder-caption-chapter" id="founderCaptionChapter">
-                      Founder’s Address · Mac Henry Jacobs
-                    </span>
-                    <p class="founder-caption-text" id="founderCaptionText">
-                      “MACLIEVER exists to turn belief in possibility into disciplined building and
-                      lasting impact.”
-                    </p>
-                  </div>
-
-                  <div class="founder-video-controls">
-                    <button
-                      type="button"
-                      class="fvid-btn"
-                      id="founderPlayToggle"
-                      aria-label="Play video"
-                    >
-                      <svg
-                        id="founderPlayIcon"
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M7.5 5.2v13.6L19 12 7.5 5.2Z" />
-                      </svg>
-                    </button>
-
-                    <div
-                      class="fvid-progress-track"
-                      id="founderProgressTrack"
-                      role="slider"
-                      tabindex="0"
-                      aria-label="Video playback progress"
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                      aria-valuenow="0"
-                    >
-                      <div class="fvid-progress-rail">
-                        <div class="fvid-progress-fill" id="founderProgressFill"></div>
+                <div class="group-diagram">
+                  <div class="group-parent-node">
+                    <div>
+                      <div class="meta-line" style="color: var(--gold-24k-light); margin-bottom: 6px">
+                        Parent Company · Holding Platform
+                      </div>
+                      <div style="font-size: 22px; font-weight: 500; letter-spacing: 0.08em">
+                        MACLIEVER
                       </div>
                     </div>
-
-                    <span class="fvid-time" id="founderTimeDisplay">0:00 / 0:45</span>
-
-                    <button
-                      type="button"
-                      class="fvid-btn"
-                      id="founderMuteToggle"
-                      aria-label="Mute narration"
-                      aria-pressed="false"
-                    >
-                      <svg
-                        id="founderMuteIcon"
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-                        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                        <path d="M18.5 5.8a9 9 0 0 1 0 12.4" />
-                      </svg>
-                    </button>
+                    <div style="font-size: 13.5px; color: var(--ink-on-dark-soft); max-width: 38ch">
+                      Strategic direction, capital allocation, regulatory discipline &amp;
+                      institutional alliances.
+                    </div>
                   </div>
+                  <div class="group-child-grid" id="operatingGroupNodes"></div>
                 </div>
+              </div>
+
+              <div>
+                <p class="section-kicker">Parent Company Mandates</p>
+                <div class="mandate-list" id="operatingMandatesList"></div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 04. Venture Ecosystem Showcase (Four Subsidiaries) -->
         <section class="section section--wall">
           <div class="container">
-            <div class="section-header-row">
-              <div>
-                <p class="section-kicker">04 · Venture Ecosystem</p>
-                <h2 class="section-title section-title--wide">
-                  Four distinct ventures, united by one purpose.
-                </h2>
-              </div>
-              <a href="#/ventures" class="btn-ui pill-outline">
-                View All Ventures
-                <span aria-hidden="true">→</span>
-              </a>
-            </div>
-
-            <div class="ventures-grid" id="homeVenturesGrid"></div>
-          </div>
-        </section>
-
-        <!-- 05. Parent Company Role & Group Model -->
-        <section class="section section--linen">
-          <div class="container">
             <div class="split-2">
               <div>
-                <p class="section-kicker">05 · Group Operating Model</p>
+                <p class="section-kicker">Governance &amp; Regulatory Standard</p>
                 <h2 class="section-title">
-                  Parent stewardship. Subsidiary clarity.
+                  Built for institutional trust and regulatory readiness.
                 </h2>
-                <p class="section-lead" style="margin-top: 20px">
-                  MACLIEVER provides shared direction, capital planning and governance while each
-                  subsidiary develops its own customer proposition, operating structure and growth
-                  path.
-                </p>
-                <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px">
-                  <a href="#/about" class="btn-ui pill-dark">Explore Group Structure</a>
-                  <a href="#/partnerships" class="btn-ui pill-outline">Partnership Pathways</a>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
+                <div class="governance-box">
+                  <strong>Operational Separation &amp; Credibility:</strong> MACLIEVER clearly
+                  distinguishes operating businesses from initiatives under development. Regulated
+                  activities—including pharmacy and healthcare services under M1—are structured in
+                  alignment with applicable Nigerian statutory and clinical requirements, and public
+                  impact reporting relies strictly on verified records.
                 </div>
-              </div>
-
-              <div class="editorial-list" id="homeResponsibilitiesList"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 06. Impact & Community Contribution (Deep Forest Editorial Band) -->
-        <section class="section section--deep">
-          <div class="container">
-            <div class="split-2">
-              <div>
-                <p class="section-kicker">06 · Impact &amp; Community</p>
-                <h2 class="section-title">
-                  Purpose in action, grounded in transparency.
-                </h2>
-                <p class="section-lead" style="margin-top: 20px">
-                  Through the MacHenry Foundation and the wider work of our operating ventures,
-                  MACLIEVER focuses on education, youth opportunity, health awareness and community
-                  advancement—reporting only verified activity and substantiated outcomes.
-                </p>
-                <div style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center">
-                  <a href="#/impact" class="btn-ui pill-light">Explore Group Impact</a>
-                  <a href="#/ventures/machenry-foundation" class="text-link text-link--light">
-                    Visit MacHenry Foundation
-                    <span aria-hidden="true">→</span>
+                <div class="cta-pair-row">
+                  <a href="#/organization" class="btn-ui pill-dark">
+                    Organization &amp; Leadership
                   </a>
-                </div>
-              </div>
-
-              <div class="editorial-list">
-                <div class="editorial-list-item">
-                  <span class="editorial-list-idx">01</span>
-                  <h3 class="editorial-list-title">Community &amp; Youth Opportunity</h3>
-                  <p class="editorial-list-copy">
-                    Structured initiatives supporting education, practical capacity building and
-                    long-term opportunity for emerging talent.
-                  </p>
-                </div>
-                <div class="editorial-list-item">
-                  <span class="editorial-list-idx">02</span>
-                  <h3 class="editorial-list-title">Health Awareness &amp; Prevention</h3>
-                  <p class="editorial-list-copy">
-                    Community-centred health education and preventive outreach complementing M1’s
-                    commitment to accessible healthcare.
-                  </p>
-                </div>
-                <div class="editorial-list-item">
-                  <span class="editorial-list-idx">03</span>
-                  <h3 class="editorial-list-title">Institutional Collaboration</h3>
-                  <p class="editorial-list-copy">
-                    Working alongside local communities, educators, healthcare institutions and
-                    aligned charitable stakeholders.
-                  </p>
-                </div>
-                <div class="editorial-list-item">
-                  <span class="editorial-list-idx">04</span>
-                  <h3 class="editorial-list-title">Verified Reporting Discipline</h3>
-                  <p class="editorial-list-copy">
-                    Public statements on charitable programmes, beneficiaries and milestones are
-                    grounded strictly in verified records and current activity.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 07. Stories & Editorial Perspectives Preview -->
-        <section class="section section--linen">
-          <div class="container">
-            <div class="section-header-row">
-              <div>
-                <p class="section-kicker">07 · Stories &amp; Perspectives</p>
-                <h2 class="section-title section-title--wide">
-                  Ideas and dispatches from across the group.
-                </h2>
-              </div>
-              <a href="#/stories" class="text-link">
-                All Stories
-                <span aria-hidden="true">→</span>
-              </a>
-            </div>
-
-            <div class="stories-grid" id="homeStoriesGrid"></div>
-          </div>
-        </section>
-
-        <!-- 08. Partnership & Opportunity Invitation -->
-        <section class="section section--wall">
-          <div class="container">
-            <div class="split-2">
-              <div>
-                <p class="section-kicker">08 · Work With MACLIEVER</p>
-                <h2 class="section-title section-title--wide">
-                  Build meaningful solutions with us.
-                </h2>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
-                <p class="section-lead">
-                  We welcome people and organisations who share a belief in possibility and a
-                  commitment to building meaningful solutions. Explore partnership, investment,
-                  collaboration and career opportunities with MACLIEVER.
-                </p>
-                <div style="display: flex; flex-wrap: wrap; gap: 14px">
-                  <a href="#/contact" class="btn-ui pill-dark">Start a Conversation</a>
                   <a href="#/partnerships" class="btn-ui pill-outline">
-                    Partnerships &amp; Careers
+                    Partnership Pathways
                   </a>
                 </div>
               </div>
@@ -3268,157 +4728,418 @@
       </div>
 
       <!-- ===============================================================
-           VIEW 2: ABOUT & PHILOSOPHY (#/about)
+           VIEW 2C: ORGANIZATION — CORPORATE GOVERNANCE & LEADERSHIP (#/organization)
+           Strict Top-Down Hierarchy:
+           1. Parent Company & Chairman -> 2. Founder & CEO -> 3. Managing Director (MD)
+           -> 4. C-Suite Officers C(X)O (CSO, CFO, Legal, CCO)
+           -> 5. External Board Members (text-only, no photos/avatars)
+           -> 6. Branch Directors (M1, MX, Studio) -> 7. Partners & Investors
            =============================================================== -->
-      <div class="page-view" id="view-about" data-view="about">
+      <div class="page-view" id="view-organization" data-view="organization">
         <section class="page-hero">
           <div class="container">
             <div class="breadcrumb">
               <a href="#/">Home</a>
               <span aria-hidden="true">/</span>
-              <span>About MACLIEVER</span>
+              <span>Organization</span>
             </div>
             <h1 class="page-title">
-              Shaped by possibility. Built through action.
+              Corporate Governance &amp; Leadership.
             </h1>
             <p class="page-subtitle">
-              MACLIEVER is a multi-sector parent company and venture-building platform founded on
-              the belief that meaningful possibilities become real when people commit to building
-              them.
+              An institutional stewardship structure uniting parent-level oversight, executive
+              leadership, independent board counsel, operating branch directors and long-term
+              partners.
             </p>
           </div>
         </section>
 
-        <section class="section section--linen">
+        <!-- TIER 1: Parent Company Overview & Chairman of the Parent Company -->
+        <section class="section section--linen" aria-label="Parent Company and Chairman">
           <div class="container">
-            <div class="split-2">
-              <div style="display: flex; flex-direction: column; gap: 18px">
-                <p class="section-kicker">Our Story &amp; Role</p>
-                <h2 class="section-title">
-                  More than a single product—a culture of building.
-                </h2>
-                <p class="body-prose">
-                  MACLIEVER’s foundation is a belief in possibility: in people, ideas, creativity,
-                  technology, enterprise and the potential to make meaningful change. The company
-                  exists to move beyond inspiration alone and turn belief into practical,
-                  sustainable building.
+            <div class="org-tier-header">
+              <div>
+                <p class="section-kicker" style="margin-bottom: 6px">Holding Structure</p>
+                <h2 class="org-tier-title">Parent Company &amp; Chairman</h2>
+              </div>
+              <span class="org-tier-note">Group Governance · Board Stewardship</span>
+            </div>
+
+            <!-- 1A. Parent Company Overview First -->
+            <div class="org-parent-banner">
+              <div>
+                <div class="org-parent-mark-row">
+                  <svg
+                    width="18"
+                    height="24"
+                    viewBox="0 0 198 270"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M0 0L31.5 28.5V232.5H0Z" />
+                    <path d="M53.5 48.5L85 77V248H67.5A14 14 0 0 1 53.5 234Z" />
+                    <path d="M113 77L144.5 48.5V270H113Z" />
+                    <path d="M166.5 28.5L198 0V232.5H166.5Z" />
+                  </svg>
+                  <span>MACLIEVER · Parent Company</span>
+                </div>
+                <h3 class="org-parent-title">
+                  Multi-Sector Parent Holding &amp; Venture Platform
+                </h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <p class="body-prose" style="color: var(--ink-on-dark-soft)">
+                  MACLIEVER serves as the apex parent company responsible for long-term group
+                  strategy, brand stewardship, capital allocation, regulatory governance and
+                  multi-sector venture incubation across Nigeria and Africa.
                 </p>
-                <p class="body-prose">
-                  The name represents a collective identity and a promise of action. MACLIEVER is
-                  not limited to one narrow industry. Its role is to create a shared home for
-                  ventures that can grow independently while contributing to a broader mission—with
-                  Nigeria as our starting point and Africa as our wider growth horizon.
+                <p style="font-size: 13.5px; color: var(--gold-24k-light); letter-spacing: 0.04em">
+                  Portfolio Scope · Healthcare (M1) · Technology (MX) · Media (M-Studios) · Impact
+                  (MacHenry Foundation)
                 </p>
               </div>
+            </div>
 
+            <div class="org-spine" aria-hidden="true">
+              <span class="org-spine-line"></span>
+              <span class="org-spine-dot"></span>
+            </div>
+
+            <!-- 1B. Chairman of the Parent Company -->
+            <article class="org-exec-feature" aria-label="Chairman of the Parent Company">
+              <div class="org-exec-monogram" aria-hidden="true">
+                <svg width="34" height="46" viewBox="0 0 198 270" fill="currentColor">
+                  <path d="M0 0L31.5 28.5V232.5H0Z" />
+                  <path d="M53.5 48.5L85 77V248H67.5A14 14 0 0 1 53.5 234Z" />
+                  <path d="M113 77L144.5 48.5V270H113Z" />
+                  <path d="M166.5 28.5L198 0V232.5H166.5Z" />
+                </svg>
+                <span>Office of the Chairman</span>
+              </div>
+
+              <div class="org-exec-body">
+                <span class="org-role-kicker">Parent Company Governance</span>
+                <h3 class="org-exec-name">Chairman of the Parent Company</h3>
+                <p class="org-exec-subrole">Chair of the Board · MACLIEVER Parent Holding</p>
+                <p class="body-prose">
+                  Presides over parent-company governance, long-term institutional alignment,
+                  fiduciary oversight and board-level stewardship—safeguarding the integrity and
+                  enduring mandate of the MACLIEVER holding platform across all operating sectors.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TIER 2 & TIER 3: Founder & CEO -> Managing Director (MD) Directly Below -->
+        <section class="section section--wall" aria-label="Founder & CEO and Managing Director">
+          <div class="container">
+            <div class="org-tier-header">
               <div>
-                <p class="section-kicker">Corporate Identity</p>
-                <div class="ledger">
-                  <div class="ledger-row">
-                    <span class="ledger-key">Parent Group</span>
-                    <span class="ledger-val">MACLIEVER</span>
-                  </div>
-                  <div class="ledger-row">
-                    <span class="ledger-key">Tagline</span>
-                    <span class="ledger-val">Believe. Build. Impact.</span>
-                  </div>
-                  <div class="ledger-row">
-                    <span class="ledger-key">Growth Horizon</span>
-                    <span class="ledger-val">Nigeria-first, Africa-ready</span>
-                  </div>
-                  <div class="ledger-row">
-                    <span class="ledger-key">Ventures</span>
-                    <span class="ledger-val">M1 · MX · MacHenry Foundation · M-Studios</span>
-                  </div>
-                  <div class="ledger-row">
-                    <span class="ledger-key">Digital Home</span>
-                    <span class="ledger-val">macliever.com</span>
-                  </div>
+                <p class="section-kicker" style="margin-bottom: 6px">Executive Leadership</p>
+                <h2 class="org-tier-title">Founder &amp; Group Executive Office</h2>
+              </div>
+              <span class="org-tier-note">Conglomerate Leadership &amp; Direction</span>
+            </div>
+
+            <!-- 2. Founder & CEO (Owner/Founder of the MACLIEVER Conglomerate) -->
+            <article class="org-exec-feature" aria-label="Founder and Chief Executive Officer">
+              <div class="org-exec-photo">
+                <img
+                  src="/src/assets/images/macliever_founder_portrait_1798297796177.jpg"
+                  alt="Dr. MacHenry Jacobs, Pharm.D — Founder and CEO of MACLIEVER"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                />
+              </div>
+
+              <div class="org-exec-body">
+                <span class="org-role-kicker">Owner &amp; Founder · MACLIEVER Conglomerate</span>
+                <h3 class="org-exec-name">Dr. MacHenry Chukwukadibia Jacobs, Pharm.D</h3>
+                <p class="org-exec-subrole">Founder &amp; Chief Executive Officer</p>
+                <p class="body-prose">
+                  Owner and Founder of the MACLIEVER conglomerate. Sets group-wide strategic
+                  direction, venture creation thesis, capital priorities and institutional
+                  partnerships across healthcare access, technology innovation, creative media and
+                  community impact.
+                </p>
+              </div>
+            </article>
+
+            <div class="org-spine" aria-hidden="true">
+              <span class="org-spine-line"></span>
+              <span class="org-spine-dot"></span>
+            </div>
+
+            <!-- 3. Managing Director (MD) — Listed Directly Below Founder & CEO -->
+            <article class="org-md-card" aria-label="Managing Director">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <span class="org-role-kicker">Group Executive Office</span>
+                <h3 class="org-exec-name" style="font-size: clamp(22px, 2vw, 28px)">
+                  Managing Director (MD)
+                </h3>
+                <p class="org-exec-subrole">Executive Management · MACLIEVER Group</p>
+              </div>
+              <p class="body-prose">
+                Reports directly to the Founder &amp; CEO with group-wide executive responsibility
+                for cross-subsidiary alignment, strategic programme delivery, executive
+                coordination across C-Suite functions and disciplined execution of annual group
+                objectives.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- TIER 4: C-Suite Officers — C(X)O (Four Roles: CSO, CFO, Legal, CCO) -->
+        <section class="section section--linen" aria-label="C-Suite Officers">
+          <div class="container">
+            <div class="org-tier-header">
+              <div>
+                <p class="section-kicker" style="margin-bottom: 6px">C-Suite Officers · C(X)O</p>
+                <h2 class="org-tier-title">Group Executive Officers</h2>
+              </div>
+              <span class="org-tier-note">Strategy · Finance · Legal · Communications</span>
+            </div>
+
+            <div class="org-csuite-grid">
+              <article class="org-officer-card">
+                <div class="org-officer-top">
+                  <span class="org-officer-code">CSO</span>
+                  <span class="org-officer-scope">Corporate Strategy</span>
                 </div>
+                <h3 class="org-officer-title">Chief Strategic Officer</h3>
+                <p class="body-prose" style="font-size: 15px">
+                  Leads long-term corporate strategy, multi-sector expansion planning, portfolio
+                  architecture, strategic partnerships and new-venture thesis development across
+                  Nigeria and wider African markets.
+                </p>
+              </article>
+
+              <article class="org-officer-card">
+                <div class="org-officer-top">
+                  <span class="org-officer-code">CFO</span>
+                  <span class="org-officer-scope">Finance &amp; Capital</span>
+                </div>
+                <h3 class="org-officer-title">Chief Financial Officer</h3>
+                <p class="body-prose" style="font-size: 15px">
+                  Directs group capital planning, treasury stewardship, financial governance,
+                  budgeting discipline, reporting integrity and prudent resource allocation across
+                  operating ventures.
+                </p>
+              </article>
+
+              <article class="org-officer-card">
+                <div class="org-officer-top">
+                  <span class="org-officer-code">LEGAL</span>
+                  <span class="org-officer-scope">Legal &amp; Compliance</span>
+                </div>
+                <h3 class="org-officer-title">Chief Legal Officer / General Counsel</h3>
+                <p class="body-prose" style="font-size: 15px">
+                  Oversees corporate governance law, statutory and sector-specific regulatory
+                  compliance (including healthcare and technology frameworks), contracting,
+                  intellectual property protection and enterprise risk management.
+                </p>
+              </article>
+
+              <article class="org-officer-card">
+                <div class="org-officer-top">
+                  <span class="org-officer-code">CCO</span>
+                  <span class="org-officer-scope">Media &amp; Reputation</span>
+                </div>
+                <h3 class="org-officer-title">Chief Communication Officer (Media)</h3>
+                <p class="body-prose" style="font-size: 15px">
+                  Stewards corporate communications, media strategy, public affairs, institutional
+                  narrative and brand consistency across MACLIEVER’s public channels and group
+                  dispatches.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- TIER 5: External Board Members (EBM / Trustees) — STRICTLY TEXT-ONLY, NO PHOTOS/AVATARS -->
+        <section class="section section--wall" aria-label="External Board Members and Trustees">
+          <div class="container">
+            <div class="org-tier-header">
+              <div>
+                <p class="section-kicker" style="margin-bottom: 6px">
+                  Advisory Governance · EBM / Trustees
+                </p>
+                <h2 class="org-tier-title">External Board Members (EBM / Trustees)</h2>
+              </div>
+              <span class="org-tier-note">Counseling and managerial advisory support</span>
+            </div>
+
+            <div class="org-ebm-grid" role="list">
+              <div class="org-ebm-row" role="listitem">
+                <span class="org-ebm-name">Board Member 1</span>
+                <span class="org-ebm-designation">External Board · Trustee</span>
+                <span class="org-ebm-role">Counseling and managerial advisory support.</span>
+              </div>
+              <div class="org-ebm-row" role="listitem">
+                <span class="org-ebm-name">Board Member 2</span>
+                <span class="org-ebm-designation">External Board · Trustee</span>
+                <span class="org-ebm-role">Counseling and managerial advisory support.</span>
+              </div>
+              <div class="org-ebm-row" role="listitem">
+                <span class="org-ebm-name">Board Member 3</span>
+                <span class="org-ebm-designation">External Board · Trustee</span>
+                <span class="org-ebm-role">Counseling and managerial advisory support.</span>
+              </div>
+              <div class="org-ebm-row" role="listitem">
+                <span class="org-ebm-name">Board Member 4</span>
+                <span class="org-ebm-designation">External Board · Trustee</span>
+                <span class="org-ebm-role">Counseling and managerial advisory support.</span>
               </div>
             </div>
           </div>
         </section>
 
-        <section class="section section--wall">
+        <!-- TIER 6: Branch Directors -->
+        <section class="section section--linen" aria-label="Branch Directors">
           <div class="container">
-            <div class="section-header-row">
+            <div class="org-tier-header">
               <div>
-                <p class="section-kicker">Our Philosophy</p>
-                <h2 class="section-title section-title--wide">
-                  From belief to disciplined execution and lasting value.
-                </h2>
+                <p class="section-kicker" style="margin-bottom: 6px">Operating Branches</p>
+                <h2 class="org-tier-title">Branch Directors</h2>
               </div>
+              <span class="org-tier-note">Dedicated Leadership for Operating Subsidiaries</span>
             </div>
 
-            <div class="triptych">
-              <div class="triptych-col">
-                <span class="triptych-num">01</span>
-                <h3 class="triptych-title">We Believe</h3>
-                <p class="triptych-copy">
-                  People, ideas and possibilities deserve the opportunity to become real. Every
-                  enduring company starts by recognising what could exist.
+            <div class="org-directors-grid">
+              <article class="org-director-card">
+                <span class="org-role-kicker">Healthcare Branch</span>
+                <h3 class="org-director-title">Director of M1</h3>
+                <p class="body-prose" style="font-size: 14.5px">
+                  Leads M1’s compliant pharmacy operations, clinical patient care workflows,
+                  fulfilment visibility and healthcare institutional partnerships.
                 </p>
-              </div>
-              <div class="triptych-col">
-                <span class="triptych-num">02</span>
-                <h3 class="triptych-title">We Build</h3>
-                <p class="triptych-copy">
-                  We create ventures, products and platforms that respond to real local needs and
-                  open new opportunities across industries.
-                </p>
-              </div>
-              <div class="triptych-col">
-                <span class="triptych-num">03</span>
-                <h3 class="triptych-title">We Impact</h3>
-                <p class="triptych-copy">
-                  We aim to create lasting value through responsible growth, useful innovation and
-                  genuine community contribution.
-                </p>
-              </div>
-            </div>
+                <div style="margin-top: auto; padding-top: 12px">
+                  <a href="#/ventures/m1" class="text-link">
+                    Explore M1 <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
 
-            <div class="principles-grid" id="aboutPrinciplesGrid"></div>
+              <article class="org-director-card">
+                <span class="org-role-kicker">Technology Branch</span>
+                <h3 class="org-director-title">Director of MX</h3>
+                <p class="body-prose" style="font-size: 14.5px">
+                  Directs MX’s software product engineering, digital infrastructure innovation,
+                  technical experimentation and launch-readiness governance.
+                </p>
+                <div style="margin-top: auto; padding-top: 12px">
+                  <a href="#/ventures/mx" class="text-link">
+                    Explore MX <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+
+              <article class="org-director-card">
+                <span class="org-role-kicker">Creative &amp; Media Branch</span>
+                <h3 class="org-director-title">Director of the Studio</h3>
+                <p class="body-prose" style="font-size: 14.5px">
+                  Guides M-Studios’ film and screen storytelling, original intellectual property
+                  development, production standards and creative collaborations.
+                </p>
+                <div style="margin-top: auto; padding-top: 12px">
+                  <a href="#/ventures/m-studios" class="text-link">
+                    Explore M-Studios <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
-        <section class="section section--linen">
+        <!-- TIER 7: Partners & Investors Logo Grid -->
+        <section class="section section--wall" aria-label="Partners and Investors">
           <div class="container">
-            <div class="section-header-row">
+            <div class="org-tier-header">
               <div>
-                <p class="section-kicker">Group Architecture</p>
-                <h2 class="section-title section-title--wide">
-                  Parent Company Responsibilities &amp; Structure
-                </h2>
+                <p class="section-kicker" style="margin-bottom: 6px">Ecosystem &amp; Capital</p>
+                <h2 class="org-tier-title">Partners &amp; Investors</h2>
+              </div>
+              <span class="org-tier-note">Representative Institutional Partner Slots</span>
+            </div>
+
+            <div class="org-partners-grid">
+              <div class="partner-logo-tile" aria-label="Meridian Health Capital — Partner placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="5" width="6" height="18" rx="1" />
+                  <rect x="11" y="10" width="6" height="13" rx="1" opacity="0.65" />
+                  <text x="26" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.6">MERIDIAN</text>
+                </svg>
+                <span class="partner-logo-cat">Healthcare Partner</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Atlas Capital Group — Investor placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <polygon points="12,4 22,23 17.5,23 12,12.5 6.5,23 2,23" />
+                  <text x="30" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.8">ATLAS VENTURES</text>
+                </svg>
+                <span class="partner-logo-cat">Strategic Capital</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Kora BioSystems — Partner placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <circle cx="11" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2.2" />
+                  <circle cx="11" cy="14" r="2.8" />
+                  <text x="28" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.6">KORA BIO</text>
+                </svg>
+                <span class="partner-logo-cat">Clinical Network</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Vanguard Digital Infrastructure — Partner placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <path d="M3 7h16v3.2H3zm0 5.4h11v3.2H3zm0 5.4h16V21H3z" />
+                  <text x="28" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">VANGUARD TECH</text>
+                </svg>
+                <span class="partner-logo-cat">Infrastructure</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Nile Horizon Fund — Investor placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <path d="M3 21V7h3.2l8.2 9.4V7H17.6v14h-3.2L6.2 11.6V21H3z" />
+                  <text x="28" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.6">NILE HORIZON</text>
+                </svg>
+                <span class="partner-logo-cat">Growth Investor</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Sovereign Counsel — Partner placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <rect x="4" y="6" width="14" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                  <line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" stroke-width="1.8" />
+                  <line x1="8" y1="16" x2="14" y2="16" stroke="currentColor" stroke-width="1.8" />
+                  <text x="27" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">SOVEREIGN LAW</text>
+                </svg>
+                <span class="partner-logo-cat">Governance Advisory</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Solstice Media Guild — Partner placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <polygon points="4,6 19,14 4,22" fill="none" stroke="currentColor" stroke-width="2" />
+                  <text x="28" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.6">SOLSTICE MEDIA</text>
+                </svg>
+                <span class="partner-logo-cat">Creative Partner</span>
+              </div>
+
+              <div class="partner-logo-tile" aria-label="Civic Bridge Trust — Partner placeholder">
+                <svg class="partner-logo-svg" viewBox="0 0 180 28" fill="currentColor" aria-hidden="true">
+                  <path d="M3 20c0-5 3.6-9 8.5-9s8.5 4 8.5 9" fill="none" stroke="currentColor" stroke-width="2.2" />
+                  <line x1="2" y1="20" x2="21" y2="20" stroke="currentColor" stroke-width="2" />
+                  <text x="29" y="19" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">CIVIC BRIDGE</text>
+                </svg>
+                <span class="partner-logo-cat">Community Ally</span>
               </div>
             </div>
 
-            <div class="group-diagram" style="margin-bottom: 44px">
-              <div class="group-parent-node">
-                <div>
-                  <div class="meta-line" style="color: var(--gold-24k-light); margin-bottom: 6px">
-                    Parent Company · Group Platform
-                  </div>
-                  <div style="font-size: 24px; font-weight: 500; letter-spacing: 0.08em">
-                    MACLIEVER
-                  </div>
-                </div>
-                <div style="font-size: 14.5px; color: var(--ink-on-dark-soft); max-width: 44ch">
-                  Vision stewardship, venture creation, capital planning, governance standards and
-                  group-level partnerships.
-                </div>
-              </div>
-              <div class="group-child-grid" id="aboutGroupNodes"></div>
-            </div>
-
-            <div class="editorial-list" id="aboutResponsibilitiesList"></div>
-
-            <div class="governance-box" style="margin-top: 40px">
-              <strong>Credibility &amp; Governance Standard:</strong> MACLIEVER clearly distinguishes
-              operating ventures from initiatives under development. Regulated services—including
-              healthcare and pharmacy activities under M1—are structured in alignment with
-              applicable Nigerian regulatory requirements, and public impact reporting relies
-              exclusively on verified records and current activity.
+            <div style="margin-top: 34px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px">
+              <p style="font-size: 14px; color: var(--ink-muted)">
+                Interested in institutional co-building, strategic partnership or capital alignment
+                with MACLIEVER?
+              </p>
+              <a href="#/contact" class="btn-ui pill-dark">Connect With Our Office</a>
             </div>
           </div>
         </section>
@@ -3508,22 +5229,89 @@
       </div>
 
       <!-- ===============================================================
-           VIEW 5: IMPACT (#/impact)
+           VIEW 5: IMPACT & COMMUNITY (#/impact)
+           Preserves signature Deep Forest (#1E3227) color theme & split arrangement
            =============================================================== -->
       <div class="page-view" id="view-impact" data-view="impact">
-        <section class="page-hero">
+        <section class="page-hero page-hero--deep">
           <div class="container">
             <div class="breadcrumb">
               <a href="#/">Home</a>
               <span aria-hidden="true">/</span>
-              <span>Impact</span>
+              <span>Impact &amp; Community</span>
             </div>
-            <h1 class="page-title">Purpose in Action.</h1>
-            <p class="page-subtitle">
-              Impact is not a footnote to our ventures—it is the third pillar of MACLIEVER’s
-              philosophy. We build toward lasting value for customers, communities and the wider
-              economy across Nigeria and Africa.
-            </p>
+
+            <div class="split-2" style="align-items: start">
+              <div>
+                <p class="section-kicker" style="color: var(--gold-24k-light)">
+                  Impact &amp; Community
+                </p>
+                <h1 class="page-title" style="max-width: 15ch">
+                  Purpose in action, grounded in transparency.
+                </h1>
+                <p class="page-subtitle">
+                  Through the MacHenry Foundation and the wider work of our operating ventures,
+                  MACLIEVER focuses on education, youth opportunity, health awareness and community
+                  advancement—reporting only verified activity and substantiated outcomes.
+                </p>
+                <div class="cta-pair-row" style="margin-top: 32px">
+                  <a href="#/ventures/machenry-foundation" class="btn-ui pill-light">
+                    MacHenry Foundation
+                  </a>
+                  <button
+                    type="button"
+                    class="btn-ui pill-outline-light"
+                    data-contact-preset="Partnership"
+                    data-contact-venture="MacHenry Foundation"
+                  >
+                    Collaborate on Impact
+                  </button>
+                </div>
+              </div>
+
+              <div class="impact-pillar-stack">
+                <div class="impact-pillar-row">
+                  <span class="impact-pillar-tag">Youth &amp; Education</span>
+                  <div class="impact-pillar-body">
+                    <h2 class="impact-pillar-title">Community &amp; Youth Opportunity</h2>
+                    <p class="impact-pillar-copy">
+                      Structured initiatives supporting education, practical capacity building and
+                      long-term opportunity for emerging talent across Nigeria.
+                    </p>
+                  </div>
+                </div>
+                <div class="impact-pillar-row">
+                  <span class="impact-pillar-tag">Public Health</span>
+                  <div class="impact-pillar-body">
+                    <h2 class="impact-pillar-title">Health Awareness &amp; Prevention</h2>
+                    <p class="impact-pillar-copy">
+                      Community-centred health education and preventive outreach complementing M1’s
+                      commitment to accessible, compliant healthcare.
+                    </p>
+                  </div>
+                </div>
+                <div class="impact-pillar-row">
+                  <span class="impact-pillar-tag">Collaboration</span>
+                  <div class="impact-pillar-body">
+                    <h2 class="impact-pillar-title">Institutional Collaboration</h2>
+                    <p class="impact-pillar-copy">
+                      Working alongside local communities, educators, healthcare institutions and
+                      aligned charitable stakeholders.
+                    </p>
+                  </div>
+                </div>
+                <div class="impact-pillar-row">
+                  <span class="impact-pillar-tag">Verification</span>
+                  <div class="impact-pillar-body">
+                    <h2 class="impact-pillar-title">Verified Reporting Discipline</h2>
+                    <p class="impact-pillar-copy">
+                      Public statements on charitable programmes, beneficiaries and milestones are
+                      grounded strictly in verified records and current activity.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -3552,76 +5340,41 @@
                   the Foundation anchors MACLIEVER’s long-term social mission in practical,
                   measurable action.
                 </p>
-                <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px">
+                <div class="cta-pair-row" style="margin-top: 6px">
                   <a href="#/ventures/machenry-foundation" class="btn-ui pill-dark">
-                    Explore MacHenry Foundation
+                    MacHenry Foundation
                   </a>
-                  <button
-                    type="button"
-                    class="btn-ui pill-outline"
-                    data-contact-preset="Partnership"
-                    data-contact-venture="MacHenry Foundation"
-                  >
-                    Collaborate on Impact
-                  </button>
+                  <a href="#/organization" class="btn-ui pill-outline">
+                    Governance &amp; Trustees
+                  </a>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section class="section section--wall">
+        <section class="section section--deep">
           <div class="container">
-            <div class="section-header-row">
+            <div class="split-2" style="align-items: center">
               <div>
-                <p class="section-kicker">Focus Pillars</p>
-                <h2 class="section-title section-title--wide">
-                  Where MACLIEVER directs community value.
+                <p class="section-kicker">Accountability Standard</p>
+                <h2 class="section-title">
+                  Building from real local needs, verified by real delivery.
                 </h2>
               </div>
-            </div>
-
-            <div class="editorial-list">
-              <div class="editorial-list-item">
-                <span class="editorial-list-idx">01 · Education &amp; Youth</span>
-                <h3 class="editorial-list-title">Youth Opportunity &amp; Capacity Building</h3>
-                <p class="editorial-list-copy">
-                  Opening pathways for practical learning, mentorship and skills development that
-                  equip young people to build careers and enterprises.
-                </p>
-              </div>
-              <div class="editorial-list-item">
-                <span class="editorial-list-idx">02 · Public Health</span>
-                <h3 class="editorial-list-title">Health Awareness &amp; Prevention</h3>
-                <p class="editorial-list-copy">
-                  Supporting community health literacy, preventive care awareness and practical
-                  wellbeing programmes alongside M1’s healthcare access mission.
-                </p>
-              </div>
-              <div class="editorial-list-item">
-                <span class="editorial-list-idx">03 · Responsible Enterprise</span>
-                <h3 class="editorial-list-title">Building From Real Local Needs</h3>
-                <p class="editorial-list-copy">
-                  Every venture in the MACLIEVER ecosystem is designed to solve practical everyday
-                  challenges responsibly—creating economic value while respecting regulation and
-                  trust.
-                </p>
-              </div>
-              <div class="editorial-list-item">
-                <span class="editorial-list-idx">04 · Governance</span>
-                <h3 class="editorial-list-title">Transparent Delivery &amp; Verified Records</h3>
-                <p class="editorial-list-copy">
-                  Public reporting on charitable status, programmes, beneficiaries and funding is
-                  published only when substantiated by verified records and active delivery.
-                </p>
-              </div>
+              <p class="section-lead">
+                Every venture in the MACLIEVER ecosystem is designed to solve practical everyday
+                challenges responsibly—creating durable economic and community value while holding
+                ourselves strictly to verified milestones and transparent stewardship.
+              </p>
             </div>
           </div>
         </section>
       </div>
 
       <!-- ===============================================================
-           VIEW 6: STORIES & PERSPECTIVES (#/stories)
+           VIEW 6: IDEAS & DISPATCH (#/stories & #/dispatch)
+           Preserves & elevates web-newsletter editorial aesthetic
            =============================================================== -->
       <div class="page-view" id="view-stories" data-view="stories">
         <section class="page-hero">
@@ -3629,18 +5382,24 @@
             <div class="breadcrumb">
               <a href="#/">Home</a>
               <span aria-hidden="true">/</span>
-              <span>Stories &amp; Perspectives</span>
+              <span>Ideas &amp; Dispatch</span>
             </div>
-            <h1 class="page-title">Stories &amp; Perspectives</h1>
+
+            <div class="dispatch-masthead">
+              <span><strong>MACLIEVER</strong> · Ideas &amp; Dispatch</span>
+              <span>Lagos · Africa · Corporate Perspectives</span>
+            </div>
+
+            <h1 class="page-title">Ideas &amp; Dispatch</h1>
             <p class="page-subtitle">
               Notes, essays and group dispatches on multi-sector venture building, healthcare
               access, technology discipline and original storytelling across Africa.
             </p>
 
             <div style="margin-top: 30px" id="storiesFilterWrap">
-              <div class="filter-bar" role="group" aria-label="Filter stories by topic" id="storyFilterBar">
+              <div class="filter-bar" role="group" aria-label="Filter dispatches by topic" id="storyFilterBar">
                 <button type="button" class="filter-btn" data-story-filter="all" aria-pressed="true">
-                  All Stories
+                  All Dispatches
                 </button>
                 <button type="button" class="filter-btn" data-story-filter="Philosophy" aria-pressed="false">
                   Philosophy
@@ -3660,7 +5419,36 @@
         </section>
 
         <section class="section section--linen">
-          <div class="container" id="storiesMount"></div>
+          <div class="container">
+            <div id="storiesMount"></div>
+
+            <div class="newsletter-bar" id="dispatchNewsletterBox">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <p class="section-kicker" style="color: var(--gold-24k-light); margin-bottom: 0">
+                  MACLIEVER Dispatch
+                </p>
+                <h2 style="font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; letter-spacing: -0.02em; color: var(--ink-on-dark)">
+                  Receive occasional essays and group updates.
+                </h2>
+                <p style="font-size: 14.5px; line-height: 1.58; color: var(--ink-on-dark-soft)">
+                  Curated institutional dispatches from across M1, MX, M-Studios and the MacHenry
+                  Foundation—no noise.
+                </p>
+              </div>
+
+              <form class="newsletter-form" id="dispatchNewsletterForm" novalidate>
+                <label class="sr-only" for="dispatchEmail">Email address</label>
+                <input
+                  class="newsletter-input"
+                  id="dispatchEmail"
+                  type="email"
+                  placeholder="you@organisation.com"
+                  required
+                />
+                <button type="submit" class="btn-ui pill-light">Subscribe</button>
+              </form>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -3920,6 +5708,134 @@
       </div>
     </main>
 
+    <!-- Join Our Community Modal Popup -->
+    <div
+      class="community-modal-backdrop"
+      id="communityModalBackdrop"
+      aria-hidden="true"
+    >
+      <div
+        class="community-modal"
+        id="communityModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="communityModalTitle"
+        aria-describedby="communityModalDesc"
+      >
+        <div class="community-modal-head">
+          <div class="community-modal-top">
+            <span class="community-modal-badge">
+              <svg width="14" height="19" viewBox="0 0 198 270" fill="currentColor" aria-hidden="true">
+                <path d="M0 0L31.5 28.5V232.5H0Z" />
+                <path d="M53.5 48.5L85 77V248H67.5A14 14 0 0 1 53.5 234Z" />
+                <path d="M113 77L144.5 48.5V270H113Z" />
+                <path d="M166.5 28.5L198 0V232.5H166.5Z" />
+              </svg>
+              <span>MACLIEVER Community</span>
+            </span>
+            <button
+              type="button"
+              class="community-modal-close"
+              id="closeCommunityModalBtn"
+              aria-label="Close community popup"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 5l10 10M15 5 5 15" />
+              </svg>
+            </button>
+          </div>
+          <h2 class="community-modal-title" id="communityModalTitle">
+            Join the MACLIEVER Community.
+          </h2>
+          <p class="community-modal-desc" id="communityModalDesc">
+            Connect with builders, founders, creatives and community members across Nigeria and
+            Africa. Follow official updates, new venture launches, Foundation initiatives and
+            opportunities directly from MACLIEVER.
+          </p>
+        </div>
+
+        <div class="community-modal-body">
+          <span class="community-modal-label">Official Community Channels</span>
+          <div class="community-channel-list">
+            <!-- Replace the href below with your official MACLIEVER WhatsApp Channel invite link -->
+            <a
+              href="https://whatsapp.com/channel/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="community-channel-link"
+            >
+              <span class="community-channel-icon" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                  <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+                </svg>
+              </span>
+              <span class="community-channel-name">WhatsApp Channel</span>
+              <span class="community-channel-sub">
+                Direct announcements, venture milestones &amp; community updates
+              </span>
+              <span class="community-channel-cta">Join</span>
+            </a>
+
+            <!-- Replace the href below with your official MACLIEVER Instagram Channel link -->
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="community-channel-link"
+            >
+              <span class="community-channel-icon" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <span class="community-channel-name">Instagram Channel</span>
+              <span class="community-channel-sub">
+                Broadcast dispatches, behind-the-scenes stories &amp; studio drops
+              </span>
+              <span class="community-channel-cta">Join</span>
+            </a>
+          </div>
+
+          <div class="community-modal-foot">
+            <span>Believe. Build. Impact.</span>
+            <a href="#/stories" class="text-link" id="communityToDispatchLink" style="font-size: 13.5px">
+              Read Ideas &amp; Dispatch <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===================================================================
          PERSISTENT ARCHITECTURAL FOOTER
          =================================================================== -->
@@ -3960,8 +5876,10 @@
           <ul class="footer-links">
             <li><a href="#/">Home</a></li>
             <li><a href="#/about">About &amp; Philosophy</a></li>
-            <li><a href="#/impact">Impact</a></li>
-            <li><a href="#/stories">Stories &amp; Perspectives</a></li>
+            <li><a href="#/operating-model">Operating Model</a></li>
+            <li><a href="#/organization">Organization</a></li>
+            <li><a href="#/impact">Impact &amp; Community</a></li>
+            <li><a href="#/stories">Ideas &amp; Dispatch</a></li>
             <li><a href="#/partnerships">Partnerships &amp; Careers</a></li>
             <li><a href="#/contact">Contact</a></li>
           </ul>
@@ -4035,26 +5953,32 @@
 
         const PARENT_RESPONSIBILITIES = [
           {
+            tag: 'Stewardship',
             title: 'Group Vision & Brand Stewardship',
             copy: 'Safeguarding MACLIEVER’s long-term strategy, shared philosophy and collective identity across industries.',
           },
           {
+            tag: 'Incubation',
             title: 'Venture Creation & Oversight',
             copy: 'Incubating new ventures, guiding early formation and providing disciplined portfolio oversight as teams scale.',
           },
           {
+            tag: 'Capital',
             title: 'Capital Planning & Allocation',
             copy: 'Aligning investment priorities and shared resources thoughtfully toward high-conviction, real-world opportunities.',
           },
           {
+            tag: 'Governance',
             title: 'Governance & Responsible Growth',
             copy: 'Upholding shared standards for regulatory compliance, operational performance and sustainable business practice.',
           },
           {
+            tag: 'Alliances',
             title: 'Partnerships & Strategic Opportunities',
             copy: 'Cultivating group-level relationships with institutions, ecosystems and aligned collaborators across Africa and beyond.',
           },
           {
+            tag: 'Enablement',
             title: 'Subsidiary Support',
             copy: 'Backing each venture’s leadership as they build distinct products, teams, operating models and markets.',
           },
@@ -4334,29 +6258,30 @@
         /* ===================================================================
            2. RENDER DYNAMIC CONTENT BLOCKS
            =================================================================== */
-        function renderPrinciples(containerId) {
+        function renderPrinciplesManifesto(containerId) {
           const el = document.getElementById(containerId);
           if (!el) return;
           el.innerHTML = BRAND_PRINCIPLES.map(
-            (p, idx) => `
-              <div class="principle-item">
-                <span class="triptych-num">0${idx + 1}</span>
-                <h3 class="principle-name">${p.name}</h3>
-                <p class="principle-desc">${p.desc}</p>
+            (p) => `
+              <div class="manifesto-row">
+                <h3 class="manifesto-term">${p.name}</h3>
+                <p class="manifesto-def">${p.desc}</p>
               </div>
             `
           ).join('');
         }
 
-        function renderResponsibilities(containerId) {
+        function renderOperatingMandates(containerId) {
           const el = document.getElementById(containerId);
           if (!el) return;
           el.innerHTML = PARENT_RESPONSIBILITIES.map(
-            (item, idx) => `
-              <div class="editorial-list-item">
-                <span class="editorial-list-idx">0${idx + 1}</span>
-                <h3 class="editorial-list-title">${item.title}</h3>
-                <p class="editorial-list-copy">${item.copy}</p>
+            (item) => `
+              <div class="mandate-row">
+                <span class="mandate-tag">${item.tag}</span>
+                <div class="mandate-content">
+                  <h3 class="mandate-title">${item.title}</h3>
+                  <p class="mandate-copy">${item.copy}</p>
+                </div>
               </div>
             `
           ).join('');
@@ -4375,7 +6300,7 @@
               </a>
               <div class="venture-body">
                 <div class="meta-line">
-                  <span>${v.index}</span>
+                  <span>${v.code}</span>
                   <span class="meta-sep" aria-hidden="true">·</span>
                   <span>${v.sector}</span>
                 </div>
@@ -4405,13 +6330,48 @@
           el.innerHTML = items.map(ventureCardMarkup).join('');
         }
 
-        function renderAboutGroupNodes() {
-          const el = document.getElementById('aboutGroupNodes');
+        function renderAboutVenturesEditorial(containerId) {
+          const el = document.getElementById(containerId);
+          if (!el) return;
+          el.innerHTML = VENTURES.map(
+            (v, idx) => `
+              <article class="venture-editorial-row ${idx % 2 === 1 ? 'venture-editorial-row--reverse' : ''}">
+                <a href="#/ventures/${v.slug}" class="venture-editorial-media" aria-label="Explore ${v.fullTitle}">
+                  <img
+                    src="${v.image}"
+                    alt="${v.imageAlt}"
+                    referrerpolicy="no-referrer"
+                    loading="lazy"
+                  />
+                </a>
+                <div class="venture-editorial-copy">
+                  <div class="meta-line">
+                    <span>${v.code}</span>
+                    <span class="meta-sep" aria-hidden="true">·</span>
+                    <span>${v.sector}</span>
+                  </div>
+                  <h3 class="venture-title">
+                    <a href="#/ventures/${v.slug}">${v.name}</a>
+                  </h3>
+                  <p class="venture-tagline">${v.tagline}</p>
+                  <p class="venture-desc">${v.summary}</p>
+                  <a href="#/ventures/${v.slug}" class="text-link" style="margin-top: 4px">
+                    Explore ${v.name}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            `
+          ).join('');
+        }
+
+        function renderOperatingGroupNodes() {
+          const el = document.getElementById('operatingGroupNodes');
           if (!el) return;
           el.innerHTML = VENTURES.map(
             (v) => `
               <a href="#/ventures/${v.slug}" class="group-child-node">
-                <span class="triptych-num">${v.index} · ${v.code}</span>
+                <span class="meta-line">${v.code}</span>
                 <strong style="font-size: 16px; font-weight: 500; color: var(--ink)">${v.name}</strong>
                 <span style="font-size: 13.5px; color: var(--ink-soft); line-height: 1.45">${v.sector}</span>
               </a>
@@ -4439,7 +6399,7 @@
                 <div class="venture-hero-grid">
                   <div>
                     <div class="meta-line" style="margin-bottom: 14px">
-                      <span>${v.index}</span>
+                      <span>${v.code}</span>
                       <span class="meta-sep" aria-hidden="true">·</span>
                       <span>${v.sector}</span>
                     </div>
@@ -4448,7 +6408,7 @@
                       ${v.tagline}
                     </p>
                     <p class="page-subtitle">${v.summary}</p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px">
+                    <div class="cta-pair-row" style="margin-top: 28px">
                       <button
                         type="button"
                         class="btn-ui pill-dark"
@@ -4484,14 +6444,13 @@
                   <p class="section-lead" style="max-width: 46ch">${v.positioning}</p>
                 </div>
 
-                <div class="editorial-list">
+                <div class="principles-manifesto" style="margin-top: 0">
                   ${v.focusAreas
                     .map(
-                      (area, idx) => `
-                        <div class="editorial-list-item">
-                          <span class="editorial-list-idx">0${idx + 1}</span>
-                          <h3 class="editorial-list-title">${area.title}</h3>
-                          <p class="editorial-list-copy">${area.copy}</p>
+                      (area) => `
+                        <div class="manifesto-row">
+                          <h3 class="manifesto-term" style="font-size: 19px">${area.title}</h3>
+                          <p class="manifesto-def">${area.copy}</p>
                         </div>
                       `
                     )
@@ -4523,7 +6482,7 @@
                       (s) => `
                         <a href="#/ventures/${s.slug}" class="sibling-card">
                           <div class="meta-line">
-                            <span>${s.index}</span>
+                            <span>${s.code}</span>
                             <span class="meta-sep" aria-hidden="true">·</span>
                             <span>${s.sector}</span>
                           </div>
@@ -4542,29 +6501,6 @@
         let currentStoryFilter = 'all';
         let activeStorySlug = null;
 
-        function renderHomeStories() {
-          const el = document.getElementById('homeStoriesGrid');
-          if (!el) return;
-          el.innerHTML = STORIES.slice(0, 3)
-            .map(
-              (s) => `
-                <button type="button" class="story-card" data-open-story="${s.slug}">
-                  <div class="meta-line">
-                    <span>${s.category}</span>
-                    <span class="meta-sep" aria-hidden="true">·</span>
-                    <span>${s.readTime}</span>
-                  </div>
-                  <h3 class="story-title">${s.title}</h3>
-                  <p class="story-excerpt">${s.excerpt}</p>
-                  <span class="story-read-more">
-                    Read Perspective <span aria-hidden="true">→</span>
-                  </span>
-                </button>
-              `
-            )
-            .join('');
-        }
-
         function renderStoriesPage() {
           const mount = document.getElementById('storiesMount');
           const filterWrap = document.getElementById('storiesFilterWrap');
@@ -4578,7 +6514,7 @@
               <article class="article-reader">
                 <div>
                   <button type="button" class="text-link" id="backToStoriesBtn" style="margin-bottom: 24px">
-                    <span aria-hidden="true">←</span> Back to All Stories
+                    <span aria-hidden="true">←</span> Back to All Dispatches
                   </button>
                   <div class="meta-line" style="margin-bottom: 12px">
                     <span>${story.category}</span>
@@ -4607,7 +6543,7 @@
                               <span>${s.readTime}</span>
                             </div>
                             <h3 class="story-title">${s.title}</h3>
-                            <span class="story-read-more">Read Perspective →</span>
+                            <span class="story-read-more">Read Dispatch →</span>
                           </button>
                         `
                       )
@@ -4633,29 +6569,61 @@
               ? STORIES
               : STORIES.filter((s) => s.category === currentStoryFilter);
 
+          if (!filtered.length) {
+            mount.innerHTML = '<p class="body-prose">No dispatches available in this category yet.</p>';
+            return;
+          }
+
+          const lead = filtered[0];
+          const rest = filtered.slice(1);
+
           mount.innerHTML = `
-            <div class="stories-grid stories-grid--two">
-              ${filtered
-                .map(
-                  (s) => `
-                    <button type="button" class="story-card" data-open-story="${s.slug}">
-                      <div class="meta-line">
-                        <span>${s.category}</span>
-                        <span class="meta-sep" aria-hidden="true">·</span>
-                        <span>${s.date}</span>
-                        <span class="meta-sep" aria-hidden="true">·</span>
-                        <span>${s.readTime}</span>
-                      </div>
-                      <h3 class="story-title">${s.title}</h3>
-                      <p class="story-excerpt">${s.excerpt}</p>
-                      <span class="story-read-more">
-                        Read Perspective <span aria-hidden="true">→</span>
-                      </span>
-                    </button>
-                  `
-                )
-                .join('')}
-            </div>
+            <button type="button" class="dispatch-lead" data-open-story="${lead.slug}">
+              <div>
+                <div class="meta-line">
+                  <span>Featured Dispatch</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span>${lead.category}</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span>${lead.readTime}</span>
+                </div>
+                <h2 class="dispatch-lead-title">${lead.title}</h2>
+              </div>
+              <div class="dispatch-lead-side">
+                <p class="story-excerpt" style="margin-bottom: 0">${lead.excerpt}</p>
+                <span class="story-read-more">
+                  Read Full Dispatch <span aria-hidden="true">→</span>
+                </span>
+              </div>
+            </button>
+            ${
+              rest.length
+                ? `
+                  <div class="stories-grid ${rest.length === 2 ? 'stories-grid--two' : ''}">
+                    ${rest
+                      .map(
+                        (s) => `
+                          <button type="button" class="story-card" data-open-story="${s.slug}">
+                            <div class="meta-line">
+                              <span>${s.category}</span>
+                              <span class="meta-sep" aria-hidden="true">·</span>
+                              <span>${s.date}</span>
+                              <span class="meta-sep" aria-hidden="true">·</span>
+                              <span>${s.readTime}</span>
+                            </div>
+                            <h3 class="story-title">${s.title}</h3>
+                            <p class="story-excerpt">${s.excerpt}</p>
+                            <span class="story-read-more">
+                              Read Dispatch <span aria-hidden="true">→</span>
+                            </span>
+                          </button>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                `
+                : ''
+            }
           `;
         }
 
@@ -4683,16 +6651,69 @@
           ).join('');
         }
 
-        renderPrinciples('homePrinciplesGrid');
-        renderPrinciples('aboutPrinciplesGrid');
-        renderResponsibilities('homeResponsibilitiesList');
-        renderResponsibilities('aboutResponsibilitiesList');
-        renderVenturesGrid('homeVenturesGrid', 'all');
+        function bindPhilosophyTabs() {
+          const tabs = Array.from(document.querySelectorAll('[data-pillar-tab]'));
+          const panels = Array.from(document.querySelectorAll('[data-pillar-panel]'));
+          if (!tabs.length) return;
+
+          function activateTab(key) {
+            tabs.forEach((tab) => {
+              const isMatch = tab.dataset.pillarTab === key;
+              tab.setAttribute('aria-selected', String(isMatch));
+              tab.setAttribute('tabindex', isMatch ? '0' : '-1');
+            });
+            panels.forEach((panel) => {
+              panel.hidden = panel.dataset.pillarPanel !== key;
+            });
+          }
+
+          tabs.forEach((tab, idx) => {
+            tab.addEventListener('click', () => activateTab(tab.dataset.pillarTab));
+            tab.addEventListener('keydown', (e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                const next = tabs[(idx + 1) % tabs.length];
+                activateTab(next.dataset.pillarTab);
+                next.focus();
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+                activateTab(prev.dataset.pillarTab);
+                prev.focus();
+              }
+            });
+          });
+        }
+
+        function bindDispatchNewsletter() {
+          const form = document.getElementById('dispatchNewsletterForm');
+          const box = document.getElementById('dispatchNewsletterBox');
+          if (!form || !box) return;
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('dispatchEmail');
+            const email = input ? input.value.trim() : '';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              if (input) input.focus();
+              return;
+            }
+            form.innerHTML = `
+              <p style="font-size: 14.5px; color: var(--gold-24k-light); font-weight: 500" role="status">
+                Subscribed ${email.replace(/</g, '&lt;')} to MACLIEVER Ideas &amp; Dispatch.
+              </p>
+            `;
+          });
+        }
+
+        renderPrinciplesManifesto('aboutPrinciplesManifesto');
+        renderAboutVenturesEditorial('aboutVenturesEditorial');
+        renderOperatingMandates('operatingMandatesList');
+        renderOperatingGroupNodes();
         renderVenturesGrid('venturesHubGrid', 'all');
-        renderAboutGroupNodes();
-        renderHomeStories();
         renderStoriesPage();
         renderPartnershipTracks();
+        bindPhilosophyTabs();
+        bindDispatchNewsletter();
 
         /* ===================================================================
            3. CLIENT-SIDE MULTI-PAGE ROUTER & STICKY HEADER STATE
@@ -4721,9 +6742,11 @@
           const titles = {
             home: 'MACLIEVER — Believe. Build. Impact.',
             about: 'About & Philosophy — MACLIEVER',
+            'operating-model': 'Group Operating Model — MACLIEVER',
+            organization: 'Organization & Governance — MACLIEVER',
             ventures: 'Our Ventures — MACLIEVER',
-            impact: 'Impact — MACLIEVER',
-            stories: 'Stories & Perspectives — MACLIEVER',
+            impact: 'Impact & Community — MACLIEVER',
+            stories: 'Ideas & Dispatch — MACLIEVER',
             partnerships: 'Partnerships & Careers — MACLIEVER',
             contact: 'Contact — MACLIEVER',
           };
@@ -4732,12 +6755,11 @@
 
         function resolveRoute() {
           const rawHash = window.location.hash || '#/';
-          if (rawHash === '#group-overview') {
-            // Smooth scroll anchor inside Home
+          if (rawHash === '#group-overview' || rawHash === '#founder-message' || rawHash === '#work-with-macliever') {
             if (currentRouteKey !== 'home') {
               activateView('home', null, false);
             }
-            const target = document.getElementById('group-overview');
+            const target = document.getElementById(rawHash.slice(1));
             if (target) {
               target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             }
@@ -4751,6 +6773,10 @@
             activateView('home', null, true);
           } else if (parts[0] === 'about') {
             activateView('about', null, true);
+          } else if (parts[0] === 'operating-model') {
+            activateView('operating-model', null, true);
+          } else if (parts[0] === 'organization') {
+            activateView('organization', null, true);
           } else if (parts[0] === 'ventures' && parts[1]) {
             renderVentureDetail(parts[1]);
             activateView('venture-detail', parts[1], true);
@@ -4758,7 +6784,7 @@
             activateView('ventures', null, true);
           } else if (parts[0] === 'impact') {
             activateView('impact', null, true);
-          } else if (parts[0] === 'stories') {
+          } else if (parts[0] === 'stories' || parts[0] === 'dispatch' || parts[0] === 'ideas-dispatch') {
             if (parts[1]) {
               activeStorySlug = parts[1];
               renderStoriesPage();
@@ -4774,14 +6800,19 @@
         }
 
         function activateView(viewKey, subSlug, scrollToTop) {
+          const prevRoute = currentRouteKey;
           currentRouteKey = viewKey;
           setMobileMenuOpen(false);
+          if (typeof setCommunityModalOpen === 'function') {
+            setCommunityModalOpen(false);
+          }
 
           pageViews.forEach((el) => {
             el.classList.toggle('is-active', el.dataset.view === viewKey);
           });
 
-          const navMatch = viewKey === 'venture-detail' ? 'ventures' : viewKey;
+          const navMatch =
+            viewKey === 'venture-detail' || viewKey === 'ventures' ? 'about' : viewKey;
           navLinks.forEach((link) => {
             if (link.dataset.nav === navMatch) {
               link.setAttribute('aria-current', 'page');
@@ -4796,9 +6827,13 @@
           }
           updateHeaderChrome();
 
-          // Pause founder video if navigating away from Home
-          if (viewKey !== 'home' && typeof window.__maclieverPauseFounderVideo === 'function') {
-            window.__maclieverPauseFounderVideo();
+          // Stop YouTube playback cleanly if navigating away from Home
+          if (prevRoute === 'home' && viewKey !== 'home') {
+            const yt = document.getElementById('founderYoutubeIframe');
+            if (yt && yt.src) {
+              const currentSrc = yt.src;
+              yt.src = currentSrc;
+            }
           }
 
           // Resize hero canvases cleanly whenever returning to Home
@@ -4852,6 +6887,25 @@
             } else {
               window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             }
+            return;
+          }
+
+          const expandBtn = e.target.closest('[data-expand-target]');
+          if (expandBtn) {
+            const targetId = expandBtn.dataset.expandTarget;
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+              const willExpand = targetEl.hidden;
+              targetEl.hidden = !willExpand;
+              expandBtn.setAttribute('aria-expanded', String(willExpand));
+              expandBtn.textContent = willExpand ? 'Show less' : 'More';
+            }
+            return;
+          }
+
+          const communityTrigger = e.target.closest('[data-open-community]');
+          if (communityTrigger) {
+            setCommunityModalOpen(true);
             return;
           }
 
@@ -4941,7 +6995,7 @@
                   ${orgEl.value.trim() ? `<div><strong>Organisation:</strong> ${orgEl.value.trim().replace(/</g, '&lt;')}</div>` : ''}
                   <div><strong>Reply Email:</strong> ${emailVal.replace(/</g, '&lt;')}</div>
                 </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
+                <div class="cta-pair-row" style="margin-top: 4px">
                   <button type="button" class="btn-ui pill-dark" id="resetContactBtn">
                     Send Another Enquiry
                   </button>
@@ -4994,9 +7048,68 @@
           });
         }
 
+        /* ===================================================================
+           5B. JOIN OUR COMMUNITY MODAL CONTROLLER
+           =================================================================== */
+        const openCommunityBtn = document.getElementById('openCommunityModalBtn');
+        const closeCommunityBtn = document.getElementById('closeCommunityModalBtn');
+        const communityBackdrop = document.getElementById('communityModalBackdrop');
+        const communityToDispatch = document.getElementById('communityToDispatchLink');
+
+        let autoCommunityTimer = null;
+
+        function setCommunityModalOpen(open) {
+          if (!communityBackdrop) return;
+          const wasOpen = communityBackdrop.classList.contains('is-open');
+          if ((open || wasOpen) && autoCommunityTimer) {
+            clearTimeout(autoCommunityTimer);
+            autoCommunityTimer = null;
+          }
+          communityBackdrop.classList.toggle('is-open', open);
+          communityBackdrop.setAttribute('aria-hidden', String(!open));
+          document.body.style.overflow = open ? 'hidden' : '';
+          if (open && closeCommunityBtn) {
+            closeCommunityBtn.focus();
+          } else if (!open && wasOpen && openCommunityBtn) {
+            openCommunityBtn.focus();
+          }
+        }
+
+        if (openCommunityBtn) {
+          openCommunityBtn.addEventListener('click', () => setCommunityModalOpen(true));
+        }
+
+        if (closeCommunityBtn) {
+          closeCommunityBtn.addEventListener('click', () => setCommunityModalOpen(false));
+        }
+
+        if (communityBackdrop) {
+          communityBackdrop.addEventListener('click', (e) => {
+            if (e.target === communityBackdrop) setCommunityModalOpen(false);
+          });
+        }
+
+        if (communityToDispatch) {
+          communityToDispatch.addEventListener('click', () => setCommunityModalOpen(false));
+        }
+
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') setMobileMenuOpen(false);
+          if (e.key === 'Escape') {
+            setMobileMenuOpen(false);
+            setCommunityModalOpen(false);
+          }
         });
+
+        // Schedule automatic Community popup once the preloader has dismissed
+        function scheduleAutoCommunityModal() {
+          if (autoCommunityTimer) clearTimeout(autoCommunityTimer);
+          autoCommunityTimer = setTimeout(() => {
+            autoCommunityTimer = null;
+            if (!mobileMenu || !mobileMenu.classList.contains('is-open')) {
+              setCommunityModalOpen(true);
+            }
+          }, 1600);
+        }
 
         /* ===================================================================
            6. ONE-SHOT WEB ANIMATIONS ENTRANCE TIMELINE (HOME HERO)
@@ -5128,14 +7241,39 @@
           });
         }
 
+        const sitePreloader = document.getElementById('sitePreloader');
         const fontsReady =
           document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
         const photoReady = waitForPhoto(heroPhoto);
-        const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 1800));
-
-        Promise.race([Promise.all([fontsReady, photoReady]), safetyTimeout]).then(
-          runEntranceTimeline
+        const pageLoaded =
+          document.readyState === 'complete'
+            ? Promise.resolve()
+            : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+        const minPreloaderTime = new Promise((resolve) =>
+          setTimeout(resolve, prefersReducedMotion ? 260 : 2350)
         );
+        const maxPreloaderSafety = new Promise((resolve) => setTimeout(resolve, 4500));
+
+        let preloaderDismissed = false;
+        function revealSiteAfterPreloader() {
+          if (preloaderDismissed) return;
+          preloaderDismissed = true;
+          if (sitePreloader) {
+            sitePreloader.classList.add('is-done');
+            setTimeout(() => {
+              if (sitePreloader.parentNode) {
+                sitePreloader.parentNode.removeChild(sitePreloader);
+              }
+            }, 600);
+          }
+          runEntranceTimeline();
+          scheduleAutoCommunityModal();
+        }
+
+        Promise.race([
+          Promise.all([fontsReady, photoReady, pageLoaded, minPreloaderTime]),
+          maxPreloaderSafety,
+        ]).then(revealSiteAfterPreloader);
 
         /* ===================================================================
            7. LIVING SAGE STUDIO ENGINE (EXACT PRESERVED VISUAL SYSTEM)
@@ -5266,11 +7404,11 @@
           function renderSwarm(t) {
             swarmCtx.clearRect(0, 0, stageW, stageH);
 
-            const isPortrait = stageH > stageW;
+            const isPortrait = window.matchMedia('(orientation: portrait)').matches;
             const scaleRef = Math.min(stageW, stageH);
-            const radius = isPortrait ? scaleRef * 0.44 : scaleRef * 0.56;
-            const cx = isPortrait ? stageW * 0.95 : stageW * 0.91;
-            const cy = isPortrait ? stageH * 0.05 : stageH * 0.14;
+            const radius = isPortrait ? scaleRef * 0.37 : scaleRef * 0.56;
+            const cx = isPortrait ? stageW * 0.8 : stageW * 0.91;
+            const cy = isPortrait ? stageH * 0.42 : stageH * 0.14;
 
             const rotY = t * 0.16;
             const rotX = 0.42 + Math.sin(t * 0.21) * 0.18;
@@ -5334,7 +7472,7 @@
             const bh = shadowBuf.height;
             shadowBufCtx.clearRect(0, 0, bw, bh);
 
-            const isPortrait = stageH > stageW;
+            const isPortrait = window.matchMedia('(orientation: portrait)').matches;
             const anchorX = isPortrait ? bw * 0.66 : bw * 0.67;
             const anchorY = isPortrait ? bh * 0.56 : bh * 0.52;
             const spreadX = isPortrait ? bw * 0.56 : bw * 0.46;
@@ -5843,301 +7981,9 @@
           }
         }
 
-        /* ===================================================================
-           8. INTERACTIVE FOUNDER VIDEO CARD CONTROLLER
-              Ready-to-swap native <video> slot + playable narrated studio reel
-           =================================================================== */
-        function initFounderVideoPlayer() {
-          // Set a direct .mp4 URL or local asset path here to switch automatically to native video
-          const FOUNDER_VIDEO_SRC = '';
-
-          const card = document.getElementById('founderVideoCard');
-          const nativeVideo = document.getElementById('founderVideoNative');
-          const playOverlay = document.getElementById('founderPlayOverlay');
-          const playLabel = document.getElementById('founderPlayLabel');
-          const playToggle = document.getElementById('founderPlayToggle');
-          const playIcon = document.getElementById('founderPlayIcon');
-          const muteToggle = document.getElementById('founderMuteToggle');
-          const muteIcon = document.getElementById('founderMuteIcon');
-          const progressTrack = document.getElementById('founderProgressTrack');
-          const progressFill = document.getElementById('founderProgressFill');
-          const timeDisplay = document.getElementById('founderTimeDisplay');
-          const chapterEl = document.getElementById('founderCaptionChapter');
-          const captionEl = document.getElementById('founderCaptionText');
-
-          if (!card || !playOverlay || !playToggle || !progressTrack) return;
-
-          const FOUNDER_SCRIPT = [
-            {
-              start: 0,
-              end: 9,
-              chapter: '01 · Possibility',
-              line: '“We started MACLIEVER with a simple conviction: the world moves forward when people choose to build on what is possible.”',
-            },
-            {
-              start: 9,
-              end: 18,
-              chapter: '02 · Discipline',
-              line: '“Belief alone is never enough. Our work is turning that belief into disciplined, compliant businesses that solve real everyday needs.”',
-            },
-            {
-              start: 18,
-              end: 28,
-              chapter: '03 · Four Ventures',
-              line: '“That is why MACLIEVER is structured as a multi-sector home—uniting healthcare through M1, technology through MX, culture at M-Studios and community at MacHenry Foundation.”',
-            },
-            {
-              start: 28,
-              end: 37,
-              chapter: '04 · Nigeria to Africa',
-              line: '“We are building from Nigeria with Africa as our wider growth horizon—grounded in integrity, long-term stewardship and measurable trust.”',
-            },
-            {
-              start: 37,
-              end: 45,
-              chapter: '05 · Invitation',
-              line: '“Believe in possibility. Build what matters. Create impact that lasts. We welcome partners and builders ready to walk with us.”',
-            },
-          ];
-
-          const PREVIEW_DURATION = 45;
-          const useNative = Boolean(FOUNDER_VIDEO_SRC && nativeVideo);
-
-          let isPlaying = false;
-          let isMuted = false;
-          let elapsed = 0;
-          let lastChapterIdx = -1;
-          let lastFrameMs = 0;
-          let reelRaf = null;
-
-          if (useNative) {
-            card.classList.add('has-native-video');
-            nativeVideo.src = FOUNDER_VIDEO_SRC;
-          }
-
-          function fmtTime(sec) {
-            const s = Math.max(0, Math.floor(sec));
-            const m = Math.floor(s / 60);
-            const r = s % 60;
-            return `${m}:${r < 10 ? '0' : ''}${r}`;
-          }
-
-          function updateIcons() {
-            if (playIcon) {
-              playIcon.innerHTML = isPlaying
-                ? '<rect x="6" y="5" width="4.2" height="14" rx="1"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1"></rect>'
-                : '<path d="M7.5 5.2v13.6L19 12 7.5 5.2Z" />';
-            }
-            playToggle.setAttribute('aria-label', isPlaying ? 'Pause video' : 'Play video');
-            if (muteToggle && muteIcon) {
-              muteToggle.setAttribute('aria-pressed', String(isMuted));
-              muteToggle.setAttribute('aria-label', isMuted ? 'Unmute narration' : 'Mute narration');
-              muteIcon.innerHTML = isMuted
-                ? '<path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m16 9 5 6M21 9l-5 6" />'
-                : '<path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.8a9 9 0 0 1 0 12.4" />';
-            }
-          }
-
-          function cancelSpeech() {
-            try {
-              if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            } catch (_) {}
-          }
-
-          function speakLine(text) {
-            if (isMuted || useNative) return;
-            try {
-              if (!('speechSynthesis' in window)) return;
-              window.speechSynthesis.cancel();
-              const clean = text.replace(/[“”]/g, '');
-              const u = new SpeechSynthesisUtterance(clean);
-              u.rate = 0.96;
-              u.pitch = 0.95;
-              window.speechSynthesis.speak(u);
-            } catch (_) {}
-          }
-
-          function syncCaption(timeSec, allowSpeak) {
-            let idx = FOUNDER_SCRIPT.findIndex((c) => timeSec >= c.start && timeSec < c.end);
-            if (idx === -1) idx = FOUNDER_SCRIPT.length - 1;
-            const ch = FOUNDER_SCRIPT[idx];
-            if (chapterEl) chapterEl.textContent = ch.chapter;
-            if (captionEl) captionEl.textContent = ch.line;
-            if (idx !== lastChapterIdx) {
-              lastChapterIdx = idx;
-              if (allowSpeak && isPlaying) speakLine(ch.line);
-            }
-          }
-
-          function syncTimelineUI(cur, total) {
-            const pct = total > 0 ? Math.max(0, Math.min(100, (cur / total) * 100)) : 0;
-            if (progressFill) progressFill.style.width = `${pct}%`;
-            progressTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
-            if (timeDisplay) timeDisplay.textContent = `${fmtTime(cur)} / ${fmtTime(total)}`;
-          }
-
-          function stepReel(now) {
-            if (!isPlaying || useNative) {
-              reelRaf = null;
-              return;
-            }
-            const dt = Math.min(0.1, Math.max(0.001, (now - lastFrameMs) * 0.001));
-            lastFrameMs = now;
-            elapsed += dt;
-
-            if (elapsed >= PREVIEW_DURATION) {
-              elapsed = PREVIEW_DURATION;
-              syncTimelineUI(elapsed, PREVIEW_DURATION);
-              pausePlayback(true);
-              return;
-            }
-
-            syncTimelineUI(elapsed, PREVIEW_DURATION);
-            syncCaption(elapsed, true);
-            reelRaf = requestAnimationFrame(stepReel);
-          }
-
-          function startPlayback() {
-            if (useNative) {
-              nativeVideo.muted = isMuted;
-              nativeVideo.play().catch(() => {});
-              isPlaying = true;
-              card.classList.add('is-playing');
-              updateIcons();
-              return;
-            }
-
-            if (elapsed >= PREVIEW_DURATION - 0.1) {
-              elapsed = 0;
-              lastChapterIdx = -1;
-            }
-            isPlaying = true;
-            card.classList.add('is-playing');
-            if (playLabel) playLabel.textContent = 'Play Founder’s Message';
-            updateIcons();
-            lastChapterIdx = -1;
-            syncCaption(elapsed, true);
-            lastFrameMs = performance.now();
-            reelRaf = requestAnimationFrame(stepReel);
-          }
-
-          function pausePlayback(ended) {
-            isPlaying = false;
-            card.classList.remove('is-playing');
-            if (useNative) {
-              nativeVideo.pause();
-            } else {
-              if (reelRaf) {
-                cancelAnimationFrame(reelRaf);
-                reelRaf = null;
-              }
-              cancelSpeech();
-            }
-            if (playLabel) {
-              playLabel.textContent = ended
-                ? 'Replay Founder’s Message'
-                : 'Resume Founder’s Message';
-            }
-            updateIcons();
-          }
-
-          function togglePlayback() {
-            if (isPlaying) {
-              pausePlayback(false);
-            } else {
-              startPlayback();
-            }
-          }
-
-          function seekToRatio(ratio) {
-            const clamped = Math.max(0, Math.min(1, ratio));
-            if (useNative) {
-              const dur = nativeVideo.duration || PREVIEW_DURATION;
-              nativeVideo.currentTime = clamped * dur;
-              syncTimelineUI(nativeVideo.currentTime, dur);
-              return;
-            }
-            elapsed = clamped * PREVIEW_DURATION;
-            lastChapterIdx = -1;
-            syncTimelineUI(elapsed, PREVIEW_DURATION);
-            syncCaption(elapsed, isPlaying);
-          }
-
-          playOverlay.addEventListener('click', startPlayback);
-          playToggle.addEventListener('click', togglePlayback);
-
-          // Clicking directly on the video frame while playing toggles pause cleanly
-          card.addEventListener('click', (e) => {
-            if (!isPlaying) return;
-            if (e.target.closest('.founder-video-controls') || e.target.closest('button')) return;
-            pausePlayback(false);
-          });
-
-          if (muteToggle) {
-            muteToggle.addEventListener('click', () => {
-              isMuted = !isMuted;
-              if (useNative) {
-                nativeVideo.muted = isMuted;
-              } else if (isMuted) {
-                cancelSpeech();
-              } else if (isPlaying && lastChapterIdx >= 0) {
-                speakLine(FOUNDER_SCRIPT[lastChapterIdx].line);
-              }
-              updateIcons();
-            });
-          }
-
-          progressTrack.addEventListener('click', (e) => {
-            const rect = progressTrack.getBoundingClientRect();
-            const ratio = (e.clientX - rect.left) / Math.max(1, rect.width);
-            seekToRatio(ratio);
-          });
-
-          progressTrack.addEventListener('keydown', (e) => {
-            const dur = useNative ? nativeVideo.duration || PREVIEW_DURATION : PREVIEW_DURATION;
-            const cur = useNative ? nativeVideo.currentTime : elapsed;
-            if (e.key === 'ArrowRight') {
-              e.preventDefault();
-              seekToRatio((cur + 5) / dur);
-            } else if (e.key === 'ArrowLeft') {
-              e.preventDefault();
-              seekToRatio((cur - 5) / dur);
-            }
-          });
-
-          if (useNative) {
-            nativeVideo.addEventListener('timeupdate', () => {
-              const dur = nativeVideo.duration || PREVIEW_DURATION;
-              syncTimelineUI(nativeVideo.currentTime, dur);
-            });
-            nativeVideo.addEventListener('ended', () => pausePlayback(true));
-          }
-
-          // Auto-pause when scrolled far out of view
-          if ('IntersectionObserver' in window) {
-            const fIo = new IntersectionObserver(
-              (entries) => {
-                if (entries[0] && !entries[0].isIntersecting && isPlaying) {
-                  pausePlayback(false);
-                }
-              },
-              { threshold: 0.05 }
-            );
-            fIo.observe(card);
-          }
-
-          window.__maclieverPauseFounderVideo = () => {
-            if (isPlaying) pausePlayback(false);
-          };
-
-          syncTimelineUI(0, PREVIEW_DURATION);
-          updateIcons();
-        }
-
-        // Resolve initial route, start kinetic hero studio and founder video card
+        // Resolve initial route and start kinetic hero studio
         resolveRoute();
         initKineticStudio();
-        initFounderVideoPlayer();
       })();
     </script>
   </body>

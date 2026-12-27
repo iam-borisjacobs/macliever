@@ -3,5 +3,7 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/maxihold/macliever.com
     - /bin/mkdir -p $DEPLOYPATH/src/assets/images
+    - /bin/mkdir -p $DEPLOYPATH/src/assets/docs
     - /bin/cp -f index.html $DEPLOYPATH/index.html
     - /bin/cp -Rf src/assets/images/. $DEPLOYPATH/src/assets/images/
+    - /bin/cp -Rf src/assets/docs/. $DEPLOYPATH/src/assets/docs/
