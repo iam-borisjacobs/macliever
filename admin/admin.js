@@ -90,6 +90,7 @@
     sectionUpdatedAt: {},
     draft: null,
     dirty: false,
+    uploadingCount: 0,
     assets: [],
     submissions: [],
     revisions: [],
@@ -551,8 +552,24 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  function updateSaveBtnUploadState() {
+    const btn = $('#btn-save-section');
+    if (!btn) return;
+    if (state.uploadingCount > 0) {
+      btn.disabled = true;
+      btn.textContent = 'Uploading media...';
+    } else if (btn.textContent === 'Uploading media...') {
+      btn.disabled = false;
+      btn.textContent = 'Save Changes';
+    }
+  }
+
   async function saveCurrentSection(force = false) {
     if (!CONTENT_SECTIONS.has(state.activeTab) || !state.draft) return;
+    if (state.uploadingCount > 0) {
+      toast('Please wait for the media upload to finish before saving.', 'danger');
+      return;
+    }
     const btn = $('#btn-save-section');
     btn.disabled = true;
     btn.textContent = 'Saving...';
@@ -571,6 +588,10 @@
       state.draft = clone(res.data);
       if (res.savedAt) state.sectionUpdatedAt[state.activeTab] = res.savedAt;
       setDirty(false);
+      // Re-render workspace in place so every input and mediaField binds cleanly to the fresh state.draft
+      const scrollY = window.scrollY;
+      await renderWorkspace();
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
       toast(res.unchanged ? `${findTabMeta(state.activeTab).label} already up to date` : `${findTabMeta(state.activeTab).label} saved`);
     } catch (err) {
       if (err.status === 409 && !force) {
@@ -782,6 +803,8 @@
         return;
       }
 
+      state.uploadingCount++;
+      updateSaveBtnUploadState();
       uploadBtn.disabled = true;
       uploadBtn.textContent = 'Encrypting & Uploading...';
       try {
@@ -795,12 +818,19 @@
         onChange(newUrl);
         setDirty(true);
         renderPreview(newUrl);
-        // Refresh vault cache
-        apiFetch('media.php').then((r) => { state.assets = r.assets || []; }).catch(() => {});
-        toast(`${isPdf ? 'PDF' : 'Image'} re-encoded & AES-256-GCM encrypted! Remember to Save Section.`);
+        // Refresh vault cache & sidebar badge count
+        apiFetch('media.php')
+          .then((r) => {
+            state.assets = r.assets || [];
+            renderSidebar();
+          })
+          .catch(() => {});
+        toast(`${isPdf ? 'PDF' : 'Image'} uploaded! Click Save Changes to publish.`);
       } catch (err) {
         toast(err.message, 'danger');
       } finally {
+        state.uploadingCount = Math.max(0, state.uploadingCount - 1);
+        updateSaveBtnUploadState();
         uploadBtn.disabled = false;
         uploadBtn.textContent = isPdf ? 'Upload Encrypted PDF' : 'Upload Encrypted Image';
       }
