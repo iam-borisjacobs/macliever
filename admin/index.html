@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1E3227">
+  <title>MACLIEVER Admin Console</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css?v=20261229g">
+</head>
+<body>
+
+  <!-- Toast notifications -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- ===================================================================
+       STATE 1 & 2: FIRST-RUN SETUP / HARDENED LOGIN SCREEN
+       =================================================================== -->
+  <main id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-topbar">
+      <a href="../" class="btn btn-secondary btn-sm">View Site ↗</a>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle Light and Dark Mode">
+        <span data-theme-icon>🌙</span>
+        <span data-theme-label>Dark Mode</span>
+      </button>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-mark" aria-hidden="true">
+          <svg width="20" height="24" viewBox="0 0 198 270" fill="none">
+            <path d="M0 0L46 28V224L0 196V0Z" fill="currentColor"/>
+            <path d="M51 31L97 59V248L51 220V31Z" fill="currentColor"/>
+            <path d="M101 59L147 31V220L101 248V59Z" fill="currentColor"/>
+            <path d="M152 28L198 0V196L152 224V28Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="auth-brand-text">
+          <strong>MACLIEVER</strong>
+          <span>Encrypted Admin Console</span>
+        </div>
+      </div>
+
+      <!-- Missing MySQL schema notice -->
+      <div id="db-missing-box" hidden>
+        <h1 class="auth-title">Database Setup Needed</h1>
+        <p class="auth-sub">MySQL tables have not been imported yet. Import <code>database/schema.sql</code> in phpMyAdmin (or run it locally in Herd MySQL), then click Refresh below.</p>
+        <div class="alert alert-warn" id="db-missing-detail">
+          Waiting for tables: <code>admin_users</code>, <code>site_content</code>, <code>media_assets</code>, <code>submissions</code>.
+        </div>
+        <div style="margin-top:16px">
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-retry-boot">Check Database Again</button>
+        </div>
+      </div>
+
+      <!-- First-Run One-Time Admin Creation -->
+      <div id="setup-view" hidden>
+        <span class="badge badge-gold" style="margin-bottom:12px">One-Time Secure Initialization</span>
+        <h1 class="auth-title">Create Master Admin</h1>
+        <p class="auth-sub">Once this account is created, setup permanently locks so nobody else can register.</p>
+
+        <div id="setup-error" class="alert alert-danger" hidden></div>
+
+        <form id="setup-form" class="auth-form" autocomplete="off">
+          <div class="field">
+            <label class="field-label" for="setup-username">Admin Username</label>
+            <input class="input" id="setup-username" name="username" type="text" required minlength="3" maxlength="40" placeholder="e.g. machenry" autocomplete="username">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="setup-email">Admin Email</label>
+            <input class="input" id="setup-email" name="email" type="email" required placeholder="admin@macliever.com" autocomplete="email">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="setup-password">Strong Password</label>
+            <div class="input-row">
+              <input class="input" id="setup-password" name="password" type="password" required minlength="12" placeholder="Minimum 12 characters" autocomplete="new-password">
+              <button type="button" class="btn btn-secondary btn-sm" data-toggle-pw="setup-password">Show</button>
+            </div>
+            <div class="pw-rules" id="setup-pw-rules">
+              <span class="pw-rule" data-rule="len">○ 12+ characters</span>
+              <span class="pw-rule" data-rule="upper">○ Uppercase (A–Z)</span>
+              <span class="pw-rule" data-rule="lower">○ Lowercase (a–z)</span>
+              <span class="pw-rule" data-rule="num">○ Number (0–9)</span>
+              <span class="pw-rule" data-rule="sym">○ Symbol (!@#$...)</span>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <strong>Enable 2FA Authenticator App</strong>
+              <span>Recommended: Google Authenticator or Authy 6-digit login code.</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="setup-2fa">
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-setup-submit">Initialize Admin &amp; Lock Setup</button>
+        </form>
+
+        <!-- Post-setup TOTP display -->
+        <div id="setup-totp-done" class="totp-box" hidden>
+          <div class="alert alert-success">Admin created &amp; setup permanently locked!</div>
+          <strong>Save Your 2FA Authenticator Key Now</strong>
+          <p class="field-hint">Open Google Authenticator or Authy, choose <strong>Enter a setup key</strong>, and type this secret key:</p>
+          <div class="totp-secret" id="setup-totp-secret"></div>
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-enter-dashboard">I Saved My Key — Open Dashboard</button>
+        </div>
+      </div>
+
+      <!-- Standard Hardened Login -->
+      <div id="login-view" hidden>
+        <span class="badge badge-success" style="margin-bottom:12px">Protected · Brute-Force Locked</span>
+        <h1 class="auth-title">Sign In to Admin</h1>
+        <p class="auth-sub">Enter your administrator credentials to manage MACLIEVER content and encrypted media.</p>
+
+        <div id="login-error" class="alert alert-danger" hidden></div>
+
+        <form id="login-form" class="auth-form">
+          <div class="field">
+            <label class="field-label" for="login-identifier">Username or Email</label>
+            <input class="input" id="login-identifier" name="identifier" type="text" required autocomplete="username" placeholder="Username or email">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="login-password">Password</label>
+            <div class="input-row">
+              <input class="input" id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+              <button type="button" class="btn btn-secondary btn-sm" data-toggle-pw="login-password">Show</button>
+            </div>
+          </div>
+
+          <div class="field" id="login-totp-wrap" hidden>
+            <label class="field-label" for="login-totp">6-Digit 2FA Authenticator Code</label>
+            <input class="input input-mono" id="login-totp" name="totpCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-login-submit">Sign In Securely</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================
+       STATE 3: AUTHENTICATED ADMIN WORKSPACE
+       =================================================================== -->
+  <div id="app-shell" class="app-shell" hidden>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Admin sections">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-mark" aria-hidden="true">
+            <svg width="16" height="20" viewBox="0 0 198 270" fill="none">
+              <path d="M0 0L46 28V224L0 196V0Z" fill="currentColor"/>
+              <path d="M51 31L97 59V248L51 220V31Z" fill="currentColor"/>
+              <path d="M101 59L147 31V220L101 248V59Z" fill="currentColor"/>
+              <path d="M152 28L198 0V196L152 224V28Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <strong>MACLIEVER</strong>
+            <span>Content Manager</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-close" class="sidebar-close" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-chip">
+          <div class="admin-chip-info">
+            <strong id="sidebar-admin-name">Admin</strong>
+            <span id="sidebar-admin-2fa">Protected Session</span>
+          </div>
+          <span class="badge badge-success">AES-256</span>
+        </div>
+        <button type="button" id="btn-logout" class="btn btn-secondary btn-sm btn-block">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-open-menu" class="menu-btn" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 id="topbar-title" class="topbar-title">Home</h1>
+            <p id="topbar-sub" class="topbar-sub">Page sections</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch White or Dark Mode">
+            <span data-theme-icon>🌙</span>
+            <span data-theme-label>Dark</span>
+          </button>
+          <a href="../" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+            <span class="hide-mobile">Live Site</span> ↗
+          </a>
+        </div>
+      </header>
+
+      <!-- Sticky Save Bar (visible at top of content sections) -->
+      <div id="save-bar" class="save-bar" hidden>
+        <div class="save-bar-status">
+          <span class="dirty-dot" id="dirty-dot" hidden></span>
+          <span id="save-bar-text">All changes saved</span>
+        </div>
+        <div class="save-bar-actions">
+          <button type="button" id="btn-discard" class="btn btn-secondary btn-sm" hidden>Discard</button>
+          <button type="button" id="btn-save-section" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </div>
+
+      <main id="workspace" class="workspace"></main>
+    </div>
+  </div>
+
+  <!-- Vault Picker Modal -->
+  <div id="vault-modal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
+      <div class="modal-head">
+        <h3 id="vault-modal-title">Select from Encrypted Media Vault</h3>
+        <button type="button" id="vault-modal-close" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+      <div id="vault-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./admin.js?v=20261229g" defer></script>
+</body>
+</html>

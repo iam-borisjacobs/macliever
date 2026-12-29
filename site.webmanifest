@@ -1,0 +1,21 @@
+{
+  "name": "MACLIEVER",
+  "short_name": "MACLIEVER",
+  "description": "Believe. Build. Impact. Multisector parent company and venture building platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#1E3227",
+  "background_color": "#CBCFB8",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

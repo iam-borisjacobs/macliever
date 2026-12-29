@@ -1,0 +1,182 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/defaults.php';
+
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+/**
+ * Recursively merge stored associative array on top of defaults (lists replace cleanly).
+ */
+function merge_section_defaults(array $defaults, array $stored): array {
+    $out = $defaults;
+    foreach ($stored as $k => $v) {
+        if (
+            isset($out[$k]) &&
+            is_array($out[$k]) &&
+            is_array($v) &&
+            !array_is_list($out[$k]) &&
+            !array_is_list($v)
+        ) {
+            $out[$k] = merge_section_defaults($out[$k], $v);
+        } else {
+            $out[$k] = $v;
+        }
+    }
+    return $out;
+}
+
+if ($method === 'GET') {
+    $defaults = get_default_cms_content();
+    $merged = $defaults;
+    $updatedAt = null;
+    $sectionUpdatedAt = [];
+    try {
+        $pdo = db();
+        $stmt = $pdo->query('SELECT section_key, payload_json, updated_at FROM site_content');
+        foreach ($stmt->fetchAll() as $row) {
+            $k = (string)$row['section_key'];
+            if (!isset($defaults[$k])) {
+                continue;
+            }
+            $decoded = json_decode((string)$row['payload_json'], true);
+            if (is_array($decoded)) {
+                $merged[$k] = merge_section_defaults($defaults[$k], $decoded);
+            }
+            $rowUpdated = (string)$row['updated_at'];
+            $sectionUpdatedAt[$k] = $rowUpdated;
+            if ($updatedAt === null || $rowUpdated > $updatedAt) {
+                $updatedAt = $rowUpdated;
+            }
+        }
+    } catch (Throwable) {
+        // Fallback smoothly to canonical defaults if DB isn't initialized yet
+    }
+
+    json_response([
+        'ok' => true,
+        'updatedAt' => $updatedAt,
+        'sectionUpdatedAt' => $sectionUpdatedAt,
+        'content' => $merged,
+    ], 200, true);
+}
+
+if ($method !== 'POST' && $method !== 'PUT') {
+    json_error('Method not allowed.', 405);
+}
+
+$admin = require_admin_auth();
+require_csrf();
+$pdo = db();
+
+$body = read_json_body(2097152);
+$sectionKey = sanitize_text($body['section'] ?? '', 64, false);
+if (!in_array($sectionKey, valid_section_keys(), true)) {
+    json_error('Invalid content section key.', 422);
+}
+
+if (!isset($body['data']) || !is_array($body['data'])) {
+    json_error('Section payload must be a JSON object.', 422);
+}
+
+$cleanData = sanitize_cms_value($body['data'], $sectionKey, 0);
+$encoded = json_encode($cleanData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+if ($encoded === false) {
+    json_error('Failed to encode sanitized content.', 500);
+}
+
+$expectedUpdatedAt = sanitize_text($body['expectedUpdatedAt'] ?? '', 32, false);
+$forceOverwrite = !empty($body['force']);
+$unchanged = false;
+$conflictAt = null;
+$savedAt = null;
+
+$pdo->beginTransaction();
+try {
+    // Lock target row for atomic optimistic-concurrency + idempotency check
+    $curStmt = $pdo->prepare('SELECT payload_json, updated_at FROM site_content WHERE section_key = :k FOR UPDATE');
+    $curStmt->execute([':k' => $sectionKey]);
+    $existing = $curStmt->fetch();
+
+    if ($existing && (string)$existing['payload_json'] === $encoded) {
+        // Idempotent no-op save: content is identical, avoid creating redundant duplicate revisions
+        $unchanged = true;
+        $savedAt = (string)$existing['updated_at'];
+        $pdo->commit();
+    } elseif (
+        $existing &&
+        $expectedUpdatedAt !== '' &&
+        !$forceOverwrite &&
+        (string)$existing['updated_at'] !== $expectedUpdatedAt
+    ) {
+        $conflictAt = (string)$existing['updated_at'];
+        $pdo->rollBack();
+    } else {
+        if ($existing && !empty($existing['payload_json'])) {
+            $revIns = $pdo->prepare(
+                'INSERT INTO content_revisions (section_key, payload_json, saved_by) VALUES (:k, :p, :u)'
+            );
+            $revIns->execute([
+                ':k' => $sectionKey,
+                ':p' => $existing['payload_json'],
+                ':u' => $admin['username'],
+            ]);
+
+            // Keep the latest 30 revisions per section
+            $prune = $pdo->prepare(
+                'DELETE FROM content_revisions
+                 WHERE section_key = :k AND id NOT IN (
+                   SELECT id FROM (
+                     SELECT id FROM content_revisions WHERE section_key = :k2 ORDER BY id DESC LIMIT 30
+                   ) t
+                 )'
+            );
+            $prune->execute([':k' => $sectionKey, ':k2' => $sectionKey]);
+        }
+
+        $upsert = $pdo->prepare(
+            'INSERT INTO site_content (section_key, payload_json, updated_by)
+             VALUES (:k, :p, :u)
+             ON DUPLICATE KEY UPDATE payload_json = :p2, updated_by = :u2, updated_at = NOW()'
+        );
+        $upsert->execute([
+            ':k' => $sectionKey,
+            ':p' => $encoded,
+            ':u' => $admin['username'],
+            ':p2' => $encoded,
+            ':u2' => $admin['username'],
+        ]);
+
+        $tsStmt = $pdo->prepare('SELECT updated_at FROM site_content WHERE section_key = :k');
+        $tsStmt->execute([':k' => $sectionKey]);
+        $savedAt = (string)($tsStmt->fetchColumn() ?: date('Y-m-d H:i:s'));
+
+        $pdo->commit();
+    }
+} catch (Throwable) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    json_error('Failed to save section content.', 500);
+}
+
+if ($conflictAt !== null) {
+    json_error(
+        'This section was updated in another tab or session. Reload the latest version before saving.',
+        409,
+        ['conflict' => true, 'serverUpdatedAt' => $conflictAt]
+    );
+}
+
+if (!$unchanged) {
+    log_security_event($pdo, 'content_saved', $admin['username'], "Updated section: {$sectionKey}");
+}
+
+json_response([
+    'ok' => true,
+    'section' => $sectionKey,
+    'data' => $cleanData,
+    'unchanged' => $unchanged,
+    'savedAt' => $savedAt,
+]);

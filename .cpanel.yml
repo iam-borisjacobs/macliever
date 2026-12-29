@@ -4,6 +4,25 @@ deployment:
     - export DEPLOYPATH=/home/maxihold/macliever.com
     - /bin/mkdir -p $DEPLOYPATH/src/assets/images
     - /bin/mkdir -p $DEPLOYPATH/src/assets/docs
+    - /bin/mkdir -p $DEPLOYPATH/admin
+    - /bin/mkdir -p $DEPLOYPATH/api
+    - /bin/mkdir -p $DEPLOYPATH/database
+    - /bin/mkdir -p $DEPLOYPATH/storage/vault
     - /bin/cp -f index.html $DEPLOYPATH/index.html
+    - /bin/cp -f favicon.ico $DEPLOYPATH/favicon.ico
+    - /bin/cp -f favicon.svg $DEPLOYPATH/favicon.svg
+    - /bin/cp -f favicon-16x16.png $DEPLOYPATH/favicon-16x16.png
+    - /bin/cp -f favicon-32x32.png $DEPLOYPATH/favicon-32x32.png
+    - /bin/cp -f apple-touch-icon.png $DEPLOYPATH/apple-touch-icon.png
+    - /bin/cp -f android-chrome-192x192.png $DEPLOYPATH/android-chrome-192x192.png
+    - /bin/cp -f android-chrome-512x512.png $DEPLOYPATH/android-chrome-512x512.png
+    - /bin/cp -f site.webmanifest $DEPLOYPATH/site.webmanifest
+    - /bin/cp -f .htaccess $DEPLOYPATH/.htaccess
+    - /bin/cp -f .env.example $DEPLOYPATH/.env.example
+    - /bin/cp -Rf admin/. $DEPLOYPATH/admin/
+    - /bin/cp -Rf api/. $DEPLOYPATH/api/
+    - /bin/cp -Rf database/. $DEPLOYPATH/database/
+    - /bin/cp -f storage/.htaccess $DEPLOYPATH/storage/.htaccess
     - /bin/cp -Rf src/assets/images/. $DEPLOYPATH/src/assets/images/
     - /bin/cp -Rf src/assets/docs/. $DEPLOYPATH/src/assets/docs/
+    - /bin/chmod 750 $DEPLOYPATH/storage/vault
