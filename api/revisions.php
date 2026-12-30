@@ -3,11 +3,42 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-$admin = require_admin_auth();
+$admin = require_permission('revisions');
 $pdo = db();
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 if ($method === 'GET') {
+    $detailId = (int)($_GET['id'] ?? 0);
+    if ($detailId > 0) {
+        $stmt = $pdo->prepare(
+            'SELECT id, section_key, payload_json, change_summary, saved_by, saved_at FROM content_revisions WHERE id = :id LIMIT 1'
+        );
+        $stmt->execute([':id' => $detailId]);
+        $rev = $stmt->fetch();
+        if (!$rev) {
+            json_error('Revision not found.', 404);
+        }
+        $liveStmt = $pdo->prepare('SELECT payload_json, updated_by, updated_at FROM site_content WHERE section_key = :k LIMIT 1');
+        $liveStmt->execute([':k' => $rev['section_key']]);
+        $live = $liveStmt->fetch();
+        json_response([
+            'ok' => true,
+            'revision' => [
+                'id' => (int)$rev['id'],
+                'section_key' => $rev['section_key'],
+                'saved_by' => $rev['saved_by'],
+                'saved_at' => $rev['saved_at'],
+                'change_summary' => $rev['change_summary'] ?: 'Previous version snapshot',
+                'payload' => json_decode((string)$rev['payload_json'], true),
+            ],
+            'live' => $live ? [
+                'updated_by' => $live['updated_by'],
+                'updated_at' => $live['updated_at'],
+                'payload' => json_decode((string)$live['payload_json'], true),
+            ] : null,
+        ]);
+    }
+
     $section = sanitize_text($_GET['section'] ?? '', 64, false);
     if ($section !== '' && !in_array($section, valid_section_keys(), true)) {
         json_error('Invalid section key.', 422);
@@ -15,12 +46,12 @@ if ($method === 'GET') {
 
     if ($section !== '') {
         $stmt = $pdo->prepare(
-            'SELECT id, section_key, saved_by, saved_at FROM content_revisions WHERE section_key = :k ORDER BY id DESC LIMIT 25'
+            'SELECT id, section_key, change_summary, saved_by, saved_at FROM content_revisions WHERE section_key = :k ORDER BY id DESC LIMIT 40'
         );
         $stmt->execute([':k' => $section]);
     } else {
         $stmt = $pdo->query(
-            'SELECT id, section_key, saved_by, saved_at FROM content_revisions ORDER BY id DESC LIMIT 40'
+            'SELECT id, section_key, change_summary, saved_by, saved_at FROM content_revisions ORDER BY id DESC LIMIT 80'
         );
     }
 
@@ -64,8 +95,13 @@ try {
         $pdo->commit();
     } else {
         if ($live && !empty($live['payload_json'])) {
-            $ins = $pdo->prepare('INSERT INTO content_revisions (section_key, payload_json, saved_by) VALUES (:k, :p, :u)');
-            $ins->execute([':k' => $sectionKey, ':p' => $live['payload_json'], ':u' => $admin['username']]);
+            $ins = $pdo->prepare('INSERT INTO content_revisions (section_key, payload_json, change_summary, saved_by) VALUES (:k, :p, :cs, :u)');
+            $ins->execute([
+                ':k' => $sectionKey,
+                ':p' => $live['payload_json'],
+                ':cs' => "Auto-backup before restoring revision #{$revId}",
+                ':u' => $admin['username'],
+            ]);
 
             $prune = $pdo->prepare(
                 'DELETE FROM content_revisions

@@ -30,17 +30,39 @@ if ($method === 'GET') {
             'csrfToken' => $_SESSION['csrf_token'],
         ]);
     }
-    $stmt = $pdo->prepare('SELECT id, username, email, totp_enabled, last_login_at, last_login_ip FROM admin_users WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT id, username, display_name, email, role, is_active, totp_enabled, last_login_at, last_login_ip FROM admin_users WHERE id = :id');
     $stmt->execute([':id' => (int)$_SESSION['admin_id']]);
     $user = $stmt->fetch();
-    if (!$user) {
+    if (!$user || (int)($user['is_active'] ?? 1) !== 1) {
         destroy_admin_session();
-        json_response(['ok' => true, 'installed' => $installed, 'authenticated' => false]);
+        start_secure_session();
+        json_response(['ok' => true, 'installed' => $installed, 'authenticated' => false, 'csrfToken' => $_SESSION['csrf_token']]);
     }
+
+    $role = (string)($user['role'] ?: 'super_admin');
+    $perms = role_permissions($role);
 
     $logs = [];
     if ($action === 'logs') {
-        $lStmt = $pdo->query('SELECT id, event_type, actor, ip_address, details, created_at FROM security_logs ORDER BY id DESC LIMIT 40');
+        if (!in_array('*', $perms, true) && !in_array('activity', $perms, true)) {
+            json_error('You do not have permission to view activity logs.', 403);
+        }
+        $limit = max(10, min(200, (int)($_GET['limit'] ?? 80)));
+        $eventFilter = sanitize_text($_GET['event'] ?? '', 64, false);
+        $actorFilter = sanitize_text($_GET['actor'] ?? '', 64, false);
+        $where = [];
+        $params = [];
+        if ($eventFilter !== '') {
+            $where[] = 'event_type = :ev';
+            $params[':ev'] = $eventFilter;
+        }
+        if ($actorFilter !== '') {
+            $where[] = 'actor = :ac';
+            $params[':ac'] = $actorFilter;
+        }
+        $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
+        $lStmt = $pdo->prepare("SELECT id, event_type, actor, ip_address, details, created_at FROM security_logs {$whereSql} ORDER BY id DESC LIMIT {$limit}");
+        $lStmt->execute($params);
         $logs = $lStmt->fetchAll();
     }
 
@@ -49,10 +71,14 @@ if ($method === 'GET') {
         'installed' => $installed,
         'authenticated' => true,
         'csrfToken' => $_SESSION['csrf_token'],
+        'roles' => role_definitions(),
         'admin' => [
             'id' => (int)$user['id'],
             'username' => $user['username'],
+            'displayName' => $user['display_name'] ?: $user['username'],
             'email' => $user['email'],
+            'role' => $role,
+            'permissions' => $perms,
             'totpEnabled' => (bool)$user['totp_enabled'],
             'lastLoginAt' => $user['last_login_at'],
             'lastLoginIp' => $user['last_login_ip'],
@@ -110,7 +136,7 @@ if ($act === 'login') {
     }
 
     $stmt = $pdo->prepare(
-        'SELECT id, username, email, password_hash, totp_secret_enc, totp_iv, totp_tag, totp_enabled, last_totp_slice,
+        'SELECT id, username, display_name, email, role, is_active, password_hash, totp_secret_enc, totp_iv, totp_tag, totp_enabled, last_totp_slice,
                 failed_attempts, TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS lock_remaining_sec
          FROM admin_users
          WHERE username = :id1 OR email = :id2
@@ -132,6 +158,11 @@ if ($act === 'login') {
         log_security_event($pdo, 'login_failed', $identifier, 'Invalid credentials');
         usleep(random_int(150000, 350000));
         json_error('Invalid credentials.', 401);
+    }
+
+    if ((int)($user['is_active'] ?? 1) !== 1) {
+        log_security_event($pdo, 'login_disabled_attempt', (string)$user['username'], 'Deactivated admin attempted login');
+        json_error('This administrator account has been deactivated. Contact a Super Admin.', 403);
     }
 
     // Account lock checked AFTER password match so attackers cannot probe locked accounts with wrong guesses
@@ -191,24 +222,32 @@ if ($act === 'login') {
     );
     $upd->execute($updParams);
 
+    $role = (string)($user['role'] ?: 'super_admin');
+    $displayName = (string)($user['display_name'] ?: $user['username']);
     session_regenerate_id(true);
     $_SESSION['admin_id'] = (int)$user['id'];
     $_SESSION['admin_username'] = (string)$user['username'];
+    $_SESSION['admin_display_name'] = $displayName;
     $_SESSION['admin_email'] = (string)$user['email'];
+    $_SESSION['admin_role'] = $role;
     $_SESSION['created_at'] = time();
     $_SESSION['last_active'] = time();
     $_SESSION['ua_hash'] = hash('sha256', substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255));
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-    log_security_event($pdo, 'login_success', (string)$user['username'], 'Authenticated session started');
+    log_security_event($pdo, 'login_success', (string)$user['username'], "Authenticated session started ({$role})");
 
     json_response([
         'ok' => true,
         'csrfToken' => $_SESSION['csrf_token'],
+        'roles' => role_definitions(),
         'admin' => [
             'id' => (int)$user['id'],
             'username' => $user['username'],
+            'displayName' => $displayName,
             'email' => $user['email'],
+            'role' => $role,
+            'permissions' => role_permissions($role),
             'totpEnabled' => (bool)$user['totp_enabled'],
         ],
     ]);

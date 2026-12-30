@@ -1,27 +1,30 @@
 -- ============================================================================
 -- MACLIEVER Production Deployment SQL Dump (phpMyAdmin / cPanel Ready)
--- Generated: 2026-12-29 13:29:44 UTC
+-- Generated: 2026-12-30 14:03:56 UTC
 -- Compatible with: MySQL 5.7+ / MySQL 8.0+ / MariaDB 10.4+
+-- Safe for BOTH brand-new databases AND upgrading an existing MACLIEVER DB.
 --
 -- HOW TO IMPORT IN phpMyAdmin (cPanel):
---   1. Create your database in cPanel -> MySQL Databases & attach a DB user.
---   2. Open phpMyAdmin, click your database name in the left sidebar.
---   3. Click the "Import" tab, choose this .sql file, and click "Import".
---   4. Visit https://yourdomain.com/admin/ once to create your production
---      Master Admin account and activate 2FA (setup locks permanently after).
---      All 11 website sections below are preserved automatically.
+--   1. Open phpMyAdmin and click your database name in the left sidebar.
+--   2. Click the "Import" tab, choose this .sql file, and click "Import".
+--   3. On a fresh install, visit https://yourdomain.com/admin/ once to
+--      create your Master Admin account and activate 2FA.
+--      On an existing DB, your admin accounts, enquiries & media are preserved
+--      and all new tables/columns (RBAC, CRM, Vault, Analytics) are added safely.
 -- ============================================================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
 SET time_zone = "+00:00";
 SET NAMES utf8mb4;
 
--- 1. Hardened Admin Users (Argon2id/bcrypt + optional AES-256-GCM TOTP 2FA)
+-- 1. Hardened Admin Users (Argon2id/bcrypt + optional AES-256-GCM TOTP 2FA + RBAC Roles)
 CREATE TABLE IF NOT EXISTS `admin_users` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `username` VARCHAR(64) NOT NULL,
+  `display_name` VARCHAR(120) NULL,
   `email` VARCHAR(191) NOT NULL,
+  `role` VARCHAR(32) NOT NULL DEFAULT 'super_admin',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `password_hash` VARCHAR(255) NOT NULL,
   `totp_secret_enc` TEXT NULL,
   `totp_iv` VARCHAR(64) NULL,
@@ -48,11 +51,12 @@ CREATE TABLE IF NOT EXISTS `site_content` (
   PRIMARY KEY (`section_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Automatic Content Revision History (1-Click Rollback)
+-- 3. Automatic Content Revision History (1-Click Rollback & Change Summaries)
 CREATE TABLE IF NOT EXISTS `content_revisions` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `section_key` VARCHAR(64) NOT NULL,
   `payload_json` LONGTEXT NOT NULL,
+  `change_summary` VARCHAR(255) NULL,
   `saved_by` VARCHAR(64) NULL,
   `saved_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -63,9 +67,12 @@ CREATE TABLE IF NOT EXISTS `content_revisions` (
 CREATE TABLE IF NOT EXISTS `media_assets` (
   `id` CHAR(32) NOT NULL,
   `slot_key` VARCHAR(100) NULL,
+  `folder` VARCHAR(64) NOT NULL DEFAULT 'General',
   `original_name` VARCHAR(191) NOT NULL,
   `mime_type` VARCHAR(80) NOT NULL,
   `file_size` INT UNSIGNED NOT NULL,
+  `width` INT UNSIGNED NULL,
+  `height` INT UNSIGNED NULL,
   `sha256` CHAR(64) NOT NULL,
   `storage_file` VARCHAR(120) NOT NULL,
   `enc_iv` VARCHAR(64) NOT NULL,
@@ -74,6 +81,7 @@ CREATE TABLE IF NOT EXISTS `media_assets` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_media_slot` (`slot_key`),
+  KEY `idx_media_folder` (`folder`),
   KEY `idx_media_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -88,11 +96,16 @@ CREATE TABLE IF NOT EXISTS `submissions` (
   `ip_hash` CHAR(64) NOT NULL,
   `dedupe_hash` CHAR(64) NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `is_archived` TINYINT(1) NOT NULL DEFAULT 0,
+  `status` ENUM('new', 'reviewed', 'in_progress', 'completed', 'rejected') NOT NULL DEFAULT 'new',
+  `assigned_to` VARCHAR(64) NULL,
+  `internal_notes` TEXT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_sub_dedupe` (`dedupe_hash`),
   KEY `idx_sub_kind_time` (`kind`, `created_at`),
-  KEY `idx_sub_ip_time` (`ip_hash`, `created_at`)
+  KEY `idx_sub_ip_time` (`ip_hash`, `created_at`),
+  KEY `idx_sub_status_arch` (`is_archived`, `status`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 6. Brute-Force IP Rate Limiting Table
@@ -117,6 +130,55 @@ CREATE TABLE IF NOT EXISTS `security_logs` (
   KEY `idx_logs_time` (`created_at`),
   KEY `idx_logs_event` (`event_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8. First-Party Privacy-Respecting Website Analytics Events (Real Traffic Data Only)
+CREATE TABLE IF NOT EXISTS `analytics_events` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `visitor_hash` CHAR(64) NOT NULL,
+  `session_id` CHAR(32) NOT NULL,
+  `route` VARCHAR(160) NOT NULL,
+  `referrer_host` VARCHAR(120) NOT NULL DEFAULT 'Direct',
+  `device_type` ENUM('desktop', 'tablet', 'mobile') NOT NULL DEFAULT 'desktop',
+  `country_code` VARCHAR(16) NOT NULL DEFAULT 'Unknown',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_an_time` (`created_at`),
+  KEY `idx_an_route_time` (`route`, `created_at`),
+  KEY `idx_an_visitor_time` (`visitor_hash`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- SAFE IN-PLACE UPGRADE MIGRATIONS (No-op on fresh DB; upgrades older 7-table DBs)
+-- ============================================================================
+
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'admin_users' AND COLUMN_NAME = 'display_name') = 0, 'ALTER TABLE `admin_users` ADD COLUMN `display_name` VARCHAR(120) NULL AFTER `username`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'admin_users' AND COLUMN_NAME = 'role') = 0, 'ALTER TABLE `admin_users` ADD COLUMN `role` VARCHAR(32) NOT NULL DEFAULT ''super_admin'' AFTER `email`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'admin_users' AND COLUMN_NAME = 'is_active') = 0, 'ALTER TABLE `admin_users` ADD COLUMN `is_active` TINYINT(1) NOT NULL DEFAULT 1 AFTER `role`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_revisions' AND COLUMN_NAME = 'change_summary') = 0, 'ALTER TABLE `content_revisions` ADD COLUMN `change_summary` VARCHAR(255) NULL AFTER `payload_json`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_assets' AND COLUMN_NAME = 'folder') = 0, 'ALTER TABLE `media_assets` ADD COLUMN `folder` VARCHAR(64) NOT NULL DEFAULT ''General'' AFTER `slot_key`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_assets' AND COLUMN_NAME = 'width') = 0, 'ALTER TABLE `media_assets` ADD COLUMN `width` INT UNSIGNED NULL AFTER `file_size`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_assets' AND COLUMN_NAME = 'height') = 0, 'ALTER TABLE `media_assets` ADD COLUMN `height` INT UNSIGNED NULL AFTER `width`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND COLUMN_NAME = 'is_archived') = 0, 'ALTER TABLE `submissions` ADD COLUMN `is_archived` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_read`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND COLUMN_NAME = 'status') = 0, 'ALTER TABLE `submissions` ADD COLUMN `status` ENUM(''new'',''reviewed'',''in_progress'',''completed'',''rejected'') NOT NULL DEFAULT ''new'' AFTER `is_archived`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND COLUMN_NAME = 'assigned_to') = 0, 'ALTER TABLE `submissions` ADD COLUMN `assigned_to` VARCHAR(64) NULL AFTER `status`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND COLUMN_NAME = 'internal_notes') = 0, 'ALTER TABLE `submissions` ADD COLUMN `internal_notes` TEXT NULL AFTER `assigned_to`', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_assets' AND INDEX_NAME = 'idx_media_folder') = 0, 'ALTER TABLE `media_assets` ADD KEY `idx_media_folder` (`folder`)', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+SET @mcl_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND INDEX_NAME = 'idx_sub_status_arch') = 0, 'ALTER TABLE `submissions` ADD KEY `idx_sub_status_arch` (`is_archived`, `status`, `created_at`)', 'SELECT 1');
+PREPARE mcl_stmt FROM @mcl_sql; EXECUTE mcl_stmt; DEALLOCATE PREPARE mcl_stmt;
+
+START TRANSACTION;
 
 -- ============================================================================
 -- LIVE WEBSITE CONTENT (11 Verified Sections)
@@ -152,7 +214,9 @@ INSERT INTO `site_content` (`section_key`, `payload_json`, `updated_by`, `update
 -- APP_ENCRYPTION_KEY in your production .env so uploaded portraits decrypt.
 -- ============================================================================
 
-INSERT IGNORE INTO `media_assets` (`id`, `slot_key`, `original_name`, `mime_type`, `file_size`, `sha256`, `storage_file`, `enc_iv`, `enc_tag`, `uploaded_by`, `created_at`) VALUES ('a8f958d72c7095a392c3476af8b9f92d', 'org_chairman_photo', 'IMG_6675.JPG.jpeg', 'image/jpeg', 237808, '1fdcb5701a12ae7518ac0b8a15f1113c9145d739ed87ad017219eb927bfa2e7c', 'a8f958d72c7095a392c3476af8b9f92d.enc', 'GQ//Icn2yh8tAAax', 'W6FznCAeYSQ4S5VH6ozHlQ==', 'macliever', '2026-12-29 13:09:14');
-INSERT IGNORE INTO `media_assets` (`id`, `slot_key`, `original_name`, `mime_type`, `file_size`, `sha256`, `storage_file`, `enc_iv`, `enc_tag`, `uploaded_by`, `created_at`) VALUES ('164be09d81c379d881cc14c4b49467f3', 'org_md_photo', '_nostacoffee_Nothing_says_refreshing_like_our_Iced_Tea_on_a_hot_sunny_day_2023-03-31_CqdTOxiowzH_3070695099087391943.jpg', 'image/jpeg', 416364, '7fc4ccad5525ca9026213de64812f909cb7c305f142e6d1ea0fec25ffc09de3d', '164be09d81c379d881cc14c4b49467f3.enc', 'GCD7jdqgGQEz1OqX', '5uCW3bhBsND0sD2tNrSRBg==', 'macliever', '2026-12-29 13:24:44');
+INSERT INTO `media_assets` (`id`, `slot_key`, `folder`, `original_name`, `mime_type`, `file_size`, `width`, `height`, `sha256`, `storage_file`, `enc_iv`, `enc_tag`, `uploaded_by`, `created_at`) VALUES ('a8f958d72c7095a392c3476af8b9f92d', 'org_chairman_photo', 'General', 'IMG_6675.JPG.jpeg', 'image/jpeg', 237808, 1466, 2200, '1fdcb5701a12ae7518ac0b8a15f1113c9145d739ed87ad017219eb927bfa2e7c', 'a8f958d72c7095a392c3476af8b9f92d.enc', 'GQ//Icn2yh8tAAax', 'W6FznCAeYSQ4S5VH6ozHlQ==', 'macliever', '2026-12-29 13:09:14')
+  ON DUPLICATE KEY UPDATE `folder` = COALESCE(NULLIF(`folder`, ''), VALUES(`folder`)), `width` = COALESCE(`width`, VALUES(`width`)), `height` = COALESCE(`height`, VALUES(`height`));
+INSERT INTO `media_assets` (`id`, `slot_key`, `folder`, `original_name`, `mime_type`, `file_size`, `width`, `height`, `sha256`, `storage_file`, `enc_iv`, `enc_tag`, `uploaded_by`, `created_at`) VALUES ('164be09d81c379d881cc14c4b49467f3', 'org_md_photo', 'General', '_nostacoffee_Nothing_says_refreshing_like_our_Iced_Tea_on_a_hot_sunny_day_2023-03-31_CqdTOxiowzH_3070695099087391943.jpg', 'image/jpeg', 416364, 1440, 1799, '7fc4ccad5525ca9026213de64812f909cb7c305f142e6d1ea0fec25ffc09de3d', '164be09d81c379d881cc14c4b49467f3.enc', 'GCD7jdqgGQEz1OqX', '5uCW3bhBsND0sD2tNrSRBg==', 'macliever', '2026-12-29 13:24:44')
+  ON DUPLICATE KEY UPDATE `folder` = COALESCE(NULLIF(`folder`, ''), VALUES(`folder`)), `width` = COALESCE(`width`, VALUES(`width`)), `height` = COALESCE(`height`, VALUES(`height`));
 
 COMMIT;

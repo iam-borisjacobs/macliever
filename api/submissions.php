@@ -223,14 +223,14 @@ if ($method === 'POST') {
 }
 
 // ADMIN-ONLY ENDPOINTS BELOW
-$admin = require_admin_auth();
+$admin = require_permission('inbox');
 
 if ($method === 'GET') {
     $stmt = $pdo->query(
-        'SELECT id, kind, ref_code, payload_enc, enc_iv, enc_tag, is_read, created_at
+        'SELECT id, kind, ref_code, payload_enc, enc_iv, enc_tag, is_read, is_archived, status, assigned_to, internal_notes, created_at
          FROM submissions
          ORDER BY id DESC
-         LIMIT 150'
+         LIMIT 300'
     );
     $items = [];
     foreach ($stmt->fetchAll() as $row) {
@@ -241,32 +241,86 @@ if ($method === 'GET') {
             'kind' => $row['kind'],
             'refCode' => $row['ref_code'],
             'isRead' => (bool)$row['is_read'],
+            'isArchived' => (bool)($row['is_archived'] ?? 0),
+            'status' => (string)($row['status'] ?? 'new'),
+            'assignedTo' => $row['assigned_to'] ?? '',
+            'internalNotes' => $row['internal_notes'] ?? '',
             'createdAt' => $row['created_at'],
             'data' => is_array($data) ? $data : ['error' => 'Unable to decrypt record'],
         ];
     }
-    json_response(['ok' => true, 'submissions' => $items]);
+    $admins = [];
+    try {
+        $admins = $pdo->query('SELECT username, COALESCE(display_name, username) AS label, role FROM admin_users WHERE is_active = 1 ORDER BY username ASC')->fetchAll();
+    } catch (Throwable) {}
+    json_response(['ok' => true, 'submissions' => $items, 'assignees' => $admins]);
 }
 
 require_csrf();
 $body = read_json_body();
-$id = (int)($body['id'] ?? 0);
-if ($id <= 0) {
+
+// Support single `id` OR bulk `ids` array
+$ids = [];
+if (isset($body['ids']) && is_array($body['ids'])) {
+    foreach (array_slice($body['ids'], 0, 100) as $rawId) {
+        $n = (int)$rawId;
+        if ($n > 0) $ids[] = $n;
+    }
+    $ids = array_values(array_unique($ids));
+} else {
+    $single = (int)($body['id'] ?? 0);
+    if ($single > 0) $ids[] = $single;
+}
+if (!$ids) {
     json_error('Invalid submission ID.', 422);
 }
 
+$placeholders = implode(',', array_fill(0, count($ids), '?'));
+
 if ($method === 'PATCH') {
-    $isRead = !empty($body['isRead']) ? 1 : 0;
-    $upd = $pdo->prepare('UPDATE submissions SET is_read = :r WHERE id = :id');
-    $upd->execute([':r' => $isRead, ':id' => $id]);
-    json_response(['ok' => true]);
+    $sets = [];
+    $params = [];
+    if (array_key_exists('isRead', $body)) {
+        $sets[] = 'is_read = ?';
+        $params[] = !empty($body['isRead']) ? 1 : 0;
+    }
+    if (array_key_exists('isArchived', $body)) {
+        $sets[] = 'is_archived = ?';
+        $params[] = !empty($body['isArchived']) ? 1 : 0;
+    }
+    if (array_key_exists('status', $body)) {
+        $st = sanitize_text($body['status'], 24, false);
+        if (!in_array($st, ['new', 'reviewed', 'in_progress', 'completed', 'rejected'], true)) {
+            json_error('Invalid enquiry status.', 422);
+        }
+        $sets[] = 'status = ?';
+        $params[] = $st;
+    }
+    if (array_key_exists('assignedTo', $body)) {
+        $asg = sanitize_text($body['assignedTo'], 64, false);
+        $sets[] = 'assigned_to = ?';
+        $params[] = $asg !== '' ? $asg : null;
+    }
+    if (array_key_exists('internalNotes', $body)) {
+        $notes = sanitize_text($body['internalNotes'], 4000, true);
+        $sets[] = 'internal_notes = ?';
+        $params[] = $notes !== '' ? $notes : null;
+    }
+    if (!$sets) {
+        json_error('No valid fields to update.', 422);
+    }
+    $sql = 'UPDATE submissions SET ' . implode(', ', $sets) . " WHERE id IN ({$placeholders})";
+    $upd = $pdo->prepare($sql);
+    $upd->execute(array_merge($params, $ids));
+    log_security_event($pdo, 'submission_updated', $admin['username'], 'Updated submission(s): #' . implode(',#', array_slice($ids, 0, 10)));
+    json_response(['ok' => true, 'updatedCount' => count($ids)]);
 }
 
 if ($method === 'DELETE') {
-    $del = $pdo->prepare('DELETE FROM submissions WHERE id = :id');
-    $del->execute([':id' => $id]);
-    log_security_event($pdo, 'submission_deleted', $admin['username'], "Deleted submission #{$id}");
-    json_response(['ok' => true]);
+    $del = $pdo->prepare("DELETE FROM submissions WHERE id IN ({$placeholders})");
+    $del->execute($ids);
+    log_security_event($pdo, 'submission_deleted', $admin['username'], 'Deleted submission(s): #' . implode(',#', array_slice($ids, 0, 10)));
+    json_response(['ok' => true, 'deletedCount' => count($ids)]);
 }
 
 json_error('Method not allowed.', 405);

@@ -55,7 +55,17 @@ if ($plaintext === null) {
 }
 
 $mime = (string)$row['mime_type'];
-$allowedOut = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+$allowedOut = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'application/pdf',
+    'video/mp4',
+    'video/webm',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain',
+    'text/csv',
+];
 if (!in_array($mime, $allowedOut, true)) {
     http_response_code(403);
     exit('Unsupported media type');
@@ -68,13 +78,17 @@ header('Referrer-Policy: no-referrer');
 header('Cross-Origin-Resource-Policy: same-origin');
 header("Content-Security-Policy: default-src 'none'; sandbox");
 header('ETag: ' . $etag);
-header('Cache-Control: public, max-age=31536000, immutable');
+header('Cache-Control: public, max-age=3600, must-revalidate');
 
-if ($mime === 'application/pdf') {
-    $safeName = preg_replace('/[^A-Za-z0-9._\-]/', '_', (string)$row['original_name']) ?: 'MACLIEVER_CAC_Certificate.pdf';
-    if (!str_ends_with(strtolower($safeName), '.pdf')) {
-        $safeName .= '.pdf';
-    }
+$forceDownload = in_array($mime, [
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'text/plain',
+    'text/csv',
+], true);
+
+if ($forceDownload) {
+    $safeName = preg_replace('/[^A-Za-z0-9._\-]/', '_', (string)$row['original_name']) ?: 'MACLIEVER_Document';
     header('Content-Disposition: attachment; filename="' . $safeName . '"');
 } else {
     header('Content-Disposition: inline');

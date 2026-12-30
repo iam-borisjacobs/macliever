@@ -8100,14 +8100,30 @@
           });
         }
 
+        const CMS_SEO = {};
+
         function setDocumentTitle(routeKey, ventureSlug) {
+          const metaDesc = document.querySelector('meta[name="description"]');
           if (routeKey === 'venture-detail') {
             const v = VENTURES.find((x) => x.slug === ventureSlug);
             document.title = v
-              ? `${v.name} | MACLIEVER`
+              ? (v.seoTitle || `${v.name} | MACLIEVER`)
               : 'Venture | MACLIEVER';
+            if (metaDesc && v && v.seoDescription) metaDesc.setAttribute('content', v.seoDescription);
             return;
           }
+          const sectionKeyMap = {
+            home: 'home',
+            about: 'about',
+            'operating-model': 'operating_model',
+            organization: 'organization',
+            ventures: 'ventures',
+            impact: 'impact',
+            stories: 'dispatch',
+            partnerships: 'partnerships',
+            contact: 'contact',
+          };
+          const seo = CMS_SEO[sectionKeyMap[routeKey] || routeKey];
           const titles = {
             home: CMS_GLOBAL.siteTitle || 'MACLIEVER | Believe. Build. Impact.',
             about: 'About Us | MACLIEVER',
@@ -8119,7 +8135,55 @@
             partnerships: 'Partnerships & Careers | MACLIEVER',
             contact: 'Contact | MACLIEVER',
           };
-          document.title = titles[routeKey] || CMS_GLOBAL.siteTitle || 'MACLIEVER | Believe. Build. Impact.';
+          document.title = (seo && seo.metaTitle) || titles[routeKey] || CMS_GLOBAL.siteTitle || 'MACLIEVER | Believe. Build. Impact.';
+          if (metaDesc && seo && seo.metaDescription) {
+            metaDesc.setAttribute('content', seo.metaDescription);
+          }
+        }
+
+        // First-party privacy-respecting page view beacon (real data only, zero cookies/PII)
+        const ANALYTICS_SESSION_ID = (() => {
+          try {
+            let sid = sessionStorage.getItem('macliever_sid');
+            if (!sid) {
+              sid = (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 24);
+              sessionStorage.setItem('macliever_sid', sid);
+            }
+            return sid;
+          } catch (_) {
+            return 's' + Date.now().toString(36);
+          }
+        })();
+        let lastTrackedPath = '';
+
+        function trackPublicPageView(viewKey, subSlug) {
+          if (window.location.protocol === 'file:') return;
+          const routePath =
+            viewKey === 'home'
+              ? '/'
+              : viewKey === 'venture-detail' && subSlug
+                ? '/ventures/' + subSlug
+                : '/' + viewKey;
+          if (routePath === lastTrackedPath) return;
+          lastTrackedPath = routePath;
+          const w = window.innerWidth || 1280;
+          const device = w <= 680 ? 'mobile' : w <= 1024 ? 'tablet' : 'desktop';
+          try {
+            fetch('/api/analytics.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              keepalive: true,
+              body: JSON.stringify({
+                route: routePath,
+                referrer: document.referrer || '',
+                device,
+                sessionId: ANALYTICS_SESSION_ID,
+              }),
+            }).catch(() => {});
+            if (typeof window.gtag === 'function' && CMS_GLOBAL.ga4MeasurementId) {
+              window.gtag('event', 'page_view', { page_path: routePath, page_title: document.title });
+            }
+          } catch (_) {}
         }
 
         function resolveRoute() {
@@ -8223,6 +8287,8 @@
           if (philosophySliderCtrl && typeof philosophySliderCtrl.syncRoute === 'function') {
             philosophySliderCtrl.syncRoute(viewKey === 'about');
           }
+
+          trackPublicPageView(viewKey, subSlug);
         }
 
         window.addEventListener('hashchange', resolveRoute);
@@ -8839,9 +8905,12 @@
           }
         });
 
-        // Auto-open Community popup ONLY on the Home page: initial open, then again after 2 refreshes (on the 3rd refresh)
+        // Auto-open Community popup ONLY on the Home page (honoring schedule dates & cadence)
         function scheduleAutoCommunityModal() {
           if (CMS_COMMUNITY.autoOpen === false) return;
+          const todayIso = new Date().toISOString().slice(0, 10);
+          if (CMS_COMMUNITY.startDate && todayIso < String(CMS_COMMUNITY.startDate)) return;
+          if (CMS_COMMUNITY.endDate && todayIso > String(CMS_COMMUNITY.endDate)) return;
           if (!isCurrentlyOnHomePage()) return;
           if (!consumeHomePopupSlot()) return;
           const delay = Math.max(0, Number(CMS_COMMUNITY.autoOpenDelayMs) || 1600);
@@ -8882,11 +8951,22 @@
           }
         }
 
-        function applySectionOrder(viewEl, order) {
+        function applySectionOrder(viewEl, order, hiddenList) {
           if (!viewEl) return;
+          const hiddenSet = new Set(Array.isArray(hiddenList) ? hiddenList.map(String) : []);
           const directSections = Array.from(viewEl.children).filter(
             (el) => el.tagName === 'SECTION' && el.hasAttribute('data-section-id')
           );
+          directSections.forEach((sec) => {
+            const sid = sec.getAttribute('data-section-id');
+            if (sid && sid !== 'hero') {
+              if (sec.id === 'contact-map-section' && sec.dataset.mapDisabled === '1') {
+                sec.hidden = true;
+              } else {
+                sec.hidden = hiddenSet.has(sid);
+              }
+            }
+          });
           if (Array.isArray(order) && order.length && directSections.length > 1) {
             const byId = new Map(directSections.map((el) => [el.getAttribute('data-section-id'), el]));
             const ordered = [];
@@ -8935,6 +9015,11 @@
 
         function applyCmsContent(cms) {
           if (!cms || typeof cms !== 'object') return;
+          Object.entries(cms).forEach(([k, val]) => {
+            if (val && typeof val === 'object' && val.seo && typeof val.seo === 'object') {
+              CMS_SEO[k] = val.seo;
+            }
+          });
 
           // 1. GLOBAL & PRELOADER
           if (cms.global) {
@@ -8995,6 +9080,25 @@
             const rowDom = document.getElementById('contactRowDomain');
             if (rowDom && g.domain) {
               setText(rowDom.querySelector('.ledger-val'), g.domain);
+            }
+            // Inject optional Google Search Console verification tag & GA4 gtag when configured in Admin
+            if (g.gscVerificationMeta && !document.querySelector('meta[name="google-site-verification"]')) {
+              const m = document.createElement('meta');
+              m.setAttribute('name', 'google-site-verification');
+              m.setAttribute('content', String(g.gscVerificationMeta).trim());
+              document.head.appendChild(m);
+            }
+            if (g.ga4MeasurementId && /^G-[A-Z0-9]{6,14}$/i.test(String(g.ga4MeasurementId).trim()) && !window.__maclieverGa4Loaded) {
+              window.__maclieverGa4Loaded = true;
+              const gaId = String(g.ga4MeasurementId).trim();
+              const sc = document.createElement('script');
+              sc.async = true;
+              sc.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+              document.head.appendChild(sc);
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function () { window.dataLayer.push(arguments); };
+              window.gtag('js', new Date());
+              window.gtag('config', gaId);
             }
           }
 
@@ -9061,16 +9165,28 @@
                 const safeImg = safeUrl(h.heroImage, '');
                 if (safeImg && heroImg.getAttribute('src') !== safeImg) heroImg.src = safeImg;
               }
-              const mCards = hero.querySelectorAll('.metrics-col .metric-card');
-              if (Array.isArray(h.metrics)) {
-                h.metrics.forEach((m, idx) => {
-                  const card = mCards[idx];
-                  if (!card) return;
-                  if (m.href) card.setAttribute('href', safeUrl(m.href, '#/ventures'));
-                  setText(card.querySelector('.metric-head > span'), m.label);
-                  setText(card.querySelector('.metric-value'), m.value);
-                  setText(card.querySelector('.metric-sub'), m.sub);
-                });
+              const mCol = hero.querySelector('.metrics-col');
+              if (mCol && Array.isArray(h.metrics) && h.metrics.length) {
+                const mCards = mCol.querySelectorAll('.metric-card');
+                if (h.metrics.length === mCards.length) {
+                  h.metrics.forEach((m, idx) => {
+                    const card = mCards[idx];
+                    if (m.href) card.setAttribute('href', safeUrl(m.href, '#/ventures'));
+                    setText(card.querySelector('.metric-head > span'), m.label);
+                    setText(card.querySelector('.metric-value'), m.value);
+                    setText(card.querySelector('.metric-sub'), m.sub);
+                  });
+                } else {
+                  mCol.innerHTML = h.metrics
+                    .map((m) => `
+                      <a href="${escHtml(safeUrl(m.href, '#/ventures'))}" class="metric-card">
+                        <span class="metric-head"><span>${escHtml(m.label)}</span></span>
+                        <span class="metric-value">${escHtml(m.value)}</span>
+                        <span class="metric-sub metric-sub--gold">${escHtml(m.sub)}</span>
+                      </a>
+                    `)
+                    .join('');
+                }
               }
             }
 
@@ -9167,7 +9283,7 @@
               if (btns[1]) setText(btns[1], h.workSecondaryCta);
             }
 
-            applySectionOrder(document.getElementById('view-home'), h.sectionOrder);
+            applySectionOrder(document.getElementById('view-home'), h.sectionOrder, h.hiddenSections);
           }
 
           // 4. ABOUT & PHILOSOPHY
@@ -9315,7 +9431,7 @@
               }
             }
 
-            applySectionOrder(aboutView, a.sectionOrder);
+            applySectionOrder(aboutView, a.sectionOrder, a.hiddenSections);
           }
 
           // 5. OPERATING MODEL
@@ -9352,7 +9468,7 @@
                   gBox.innerHTML = `<strong>Operational Separation &amp; Credibility:</strong> ${escHtml(om.governanceBox)}`;
                 }
               }
-              applySectionOrder(omView, om.sectionOrder);
+              applySectionOrder(omView, om.sectionOrder, om.hiddenSections);
             }
           }
 
@@ -9640,7 +9756,7 @@
                 }
               }
 
-              applySectionOrder(orgView, o.sectionOrder);
+              applySectionOrder(orgView, o.sectionOrder, o.hiddenSections);
             }
           }
 
@@ -9659,10 +9775,11 @@
                 if (ps[0]) setText(ps[0], v.fitProse1);
                 if (ps[1]) setText(ps[1], v.fitProse2);
               }
-              applySectionOrder(vView, v.sectionOrder);
+              applySectionOrder(vView, v.sectionOrder, v.hiddenSections);
             }
             if (Array.isArray(v.items) && v.items.length) {
-              VENTURES = v.items;
+              const liveVentures = v.items.filter((item) => (item.status || 'published') === 'published');
+              VENTURES = liveVentures.length ? liveVentures : v.items;
               renderVenturesGrid('venturesHubGrid', 'all');
               renderAboutVenturesEditorial('homeVenturesEditorial');
               renderAboutVenturesEditorial('aboutVenturesEditorial');
@@ -9717,7 +9834,7 @@
                 setText(deepSec.querySelector('.section-title'), imp.closingTitle);
                 setText(deepSec.querySelector('.section-lead'), imp.closingLead);
               }
-              applySectionOrder(impView, imp.sectionOrder);
+              applySectionOrder(impView, imp.sectionOrder, imp.hiddenSections);
             }
           }
 
@@ -9738,7 +9855,14 @@
                 setText(nb.querySelector('p:not(.section-kicker)'), dp.newsletterDesc);
               }
               if (Array.isArray(dp.stories) && dp.stories.length) {
-                STORIES = dp.stories;
+                const todayIso = new Date().toISOString().slice(0, 10);
+                const liveStories = dp.stories.filter((s) => {
+                  const st = s.status || 'published';
+                  if (st === 'published') return true;
+                  if (st === 'scheduled') return !s.publishAt || String(s.publishAt) <= todayIso;
+                  return false;
+                });
+                STORIES = liveStories.length ? liveStories : dp.stories;
                 const cats = Array.from(new Set(STORIES.map((s) => s.category).filter(Boolean)));
                 const bar = document.getElementById('storyFilterBar');
                 if (bar) {
@@ -9753,7 +9877,7 @@
                 }
                 renderStoriesPage();
               }
-              applySectionOrder(stView, dp.sectionOrder);
+              applySectionOrder(stView, dp.sectionOrder, dp.hiddenSections);
             }
           }
 
@@ -9793,7 +9917,7 @@
                     .join('');
                 }
               }
-              applySectionOrder(paView, pa.sectionOrder);
+              applySectionOrder(paView, pa.sectionOrder, pa.hiddenSections);
             }
           }
 
@@ -9824,6 +9948,7 @@
 
               const mapSec = document.getElementById('contact-map-section');
               if (mapSec) {
+                mapSec.dataset.mapDisabled = co.mapEnabled === false ? '1' : '0';
                 mapSec.hidden = co.mapEnabled === false;
                 if (co.mapEnabled !== false) {
                   if (co.mapKicker) setText(document.getElementById('contactMapKicker'), co.mapKicker);
@@ -9862,9 +9987,10 @@
                   }
                 }
               }
-              applySectionOrder(coView, co.sectionOrder);
+              applySectionOrder(coView, co.sectionOrder, co.hiddenSections);
             }
           }
+          setDocumentTitle(currentRouteKey);
         }
 
         // Kick off live CMS fetch immediately (falls back silently if opened statically without PHP)

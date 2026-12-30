@@ -186,16 +186,107 @@ function destroy_admin_session(): void {
     }
 }
 
+function role_definitions(): array {
+    return [
+        'super_admin' => [
+            'label' => 'Super Admin',
+            'desc' => 'Full platform access including team roles, security, global settings, and all content.',
+            'permissions' => ['*'],
+        ],
+        'content_manager' => [
+            'label' => 'Content Manager',
+            'desc' => 'Manage all pages, ventures, dispatch articles, media vault, and revisions.',
+            'permissions' => ['dashboard', 'analytics', 'pages', 'ventures', 'organization', 'impact', 'dispatch', 'partnerships', 'contact', 'community', 'media', 'revisions', 'search', 'activity'],
+        ],
+        'communications_manager' => [
+            'label' => 'Communications Manager',
+            'desc' => 'Manage Dispatch articles, Community Popup, Inbox & Enquiries, Contact, and Media.',
+            'permissions' => ['dashboard', 'analytics', 'dispatch', 'community', 'inbox', 'contact', 'media', 'search', 'activity'],
+        ],
+        'venture_manager' => [
+            'label' => 'Venture Manager',
+            'desc' => 'Manage Ventures, Organization leadership, Partnerships, and Media assets.',
+            'permissions' => ['dashboard', 'analytics', 'ventures', 'organization', 'partnerships', 'media', 'search', 'activity'],
+        ],
+        'hr_manager' => [
+            'label' => 'HR Manager',
+            'desc' => 'Manage Organization leadership, Partnerships & Careers, and Inbox enquiries.',
+            'permissions' => ['dashboard', 'organization', 'partnerships', 'inbox', 'media', 'search', 'activity'],
+        ],
+        'analyst' => [
+            'label' => 'Analyst',
+            'desc' => 'Read-only access to Dashboard Overview, Website Analytics, Activity Logs, and Search.',
+            'permissions' => ['dashboard', 'analytics', 'search', 'activity'],
+        ],
+    ];
+}
+
+function role_permissions(string $role): array {
+    $defs = role_definitions();
+    return $defs[$role]['permissions'] ?? ['dashboard'];
+}
+
+function admin_has_permission(array $admin, string $permission): bool {
+    $perms = role_permissions((string)($admin['role'] ?? 'super_admin'));
+    return in_array('*', $perms, true) || in_array($permission, $perms, true);
+}
+
+function section_permission_key(string $sectionKey): string {
+    return match ($sectionKey) {
+        'home', 'about', 'operating_model' => 'pages',
+        'organization' => 'organization',
+        'ventures' => 'ventures',
+        'impact' => 'impact',
+        'dispatch' => 'dispatch',
+        'partnerships' => 'partnerships',
+        'contact' => 'contact',
+        'community' => 'community',
+        'global' => 'settings',
+        default => 'pages',
+    };
+}
+
 function require_admin_auth(): array {
     start_secure_session();
     if (empty($_SESSION['admin_id']) || empty($_SESSION['admin_username'])) {
         json_error('Authentication required.', 401);
     }
+    $role = (string)($_SESSION['admin_role'] ?? 'super_admin');
+    $displayName = (string)($_SESSION['admin_display_name'] ?? $_SESSION['admin_username']);
+    try {
+        $pdo = db();
+        $stmt = $pdo->prepare('SELECT id, username, display_name, email, role, is_active FROM admin_users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => (int)$_SESSION['admin_id']]);
+        $row = $stmt->fetch();
+        if (!$row || (int)($row['is_active'] ?? 1) !== 1) {
+            destroy_admin_session();
+            json_error('Administrator account is inactive or no longer valid.', 401);
+        }
+        $role = (string)($row['role'] ?: 'super_admin');
+        $displayName = (string)($row['display_name'] ?: $row['username']);
+        $_SESSION['admin_role'] = $role;
+        $_SESSION['admin_display_name'] = $displayName;
+        $_SESSION['admin_username'] = (string)$row['username'];
+        $_SESSION['admin_email'] = (string)$row['email'];
+    } catch (Throwable) {
+        // Fallback smoothly if new RBAC columns are not yet migrated
+    }
     return [
         'id' => (int)$_SESSION['admin_id'],
         'username' => (string)$_SESSION['admin_username'],
+        'displayName' => $displayName,
         'email' => (string)($_SESSION['admin_email'] ?? ''),
+        'role' => $role,
+        'permissions' => role_permissions($role),
     ];
+}
+
+function require_permission(string $permission): array {
+    $admin = require_admin_auth();
+    if (!admin_has_permission($admin, $permission)) {
+        json_error('You do not have permission to perform this action.', 403);
+    }
+    return $admin;
 }
 
 function require_same_origin(): void {
@@ -461,6 +552,39 @@ function sanitize_map_embed(mixed $val): string {
     return $s;
 }
 
+function sanitize_rich_html(mixed $val, int $maxLen = 20000): string {
+    $s = sanitize_text($val, $maxLen, true);
+    if ($s === '') {
+        return '';
+    }
+    // Strip script/style/iframe/object/svg/form blocks completely before tag allowlisting
+    $s = preg_replace('/<(script|style|iframe|object|embed|svg|math|form|input|textarea|button)\b[^>]*>[\s\S]*?<\/\1>/i', '', $s) ?? '';
+    $s = strip_tags($s, '<p><br><strong><b><em><i><u><h2><h3><h4><ul><ol><li><blockquote><a>');
+    // Sanitize attributes on remaining tags: ONLY safe href on <a>, strip all other attributes (on*, style, etc.)
+    $s = preg_replace_callback('/<(\/?)([a-z0-9]+)([^>]*)>/i', function (array $m): string {
+        $closing = $m[1] === '/';
+        $tag = strtolower($m[2]);
+        if ($closing) {
+            return "</{$tag}>";
+        }
+        if ($tag === 'a') {
+            $href = '';
+            if (preg_match('/href\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $m[3], $hm)) {
+                $rawHref = html_entity_decode($hm[1] !== '' ? $hm[1] : ($hm[2] !== '' ? $hm[2] : $hm[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $href = sanitize_url($rawHref, '');
+            }
+            if ($href === '') {
+                return '<a>';
+            }
+            $escaped = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $target = str_starts_with($href, 'http') ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return "<a href=\"{$escaped}\"{$target}>";
+        }
+        return $tag === 'br' ? '<br>' : "<{$tag}>";
+    }, $s) ?? '';
+    return trim($s);
+}
+
 /**
  * Recursively sanitize an arbitrary CMS JSON section structure.
  */
@@ -482,11 +606,15 @@ function sanitize_cms_value(mixed $value, string $keyHint = '', int $depth = 0):
         if (str_contains($lk, 'mapembed')) {
             return sanitize_map_embed($value);
         }
+        if (str_ends_with($lk, 'html') || $lk === 'bodyhtml' || $lk === 'fullcontenthtml') {
+            return sanitize_rich_html($value);
+        }
         if (
             $lk === 'url' || $lk === 'href' || $lk === 'image' || $lk === 'pdf' ||
             str_ends_with($lk, 'url') || str_ends_with($lk, 'href') ||
             str_ends_with($lk, 'image') || str_ends_with($lk, 'photo') ||
-            str_ends_with($lk, 'pdf') || str_ends_with($lk, 'logo')
+            str_ends_with($lk, 'pdf') || str_ends_with($lk, 'logo') ||
+            str_ends_with($lk, 'banner')
         ) {
             return sanitize_url($value, '');
         }
@@ -497,9 +625,10 @@ function sanitize_cms_value(mixed $value, string $keyHint = '', int $depth = 0):
             str_contains($lk, 'summary') || str_contains($lk, 'excerpt') ||
             str_contains($lk, 'more') || str_contains($lk, 'quote') ||
             str_contains($lk, 'preview') || str_contains($lk, 'prose') ||
-            str_contains($lk, 'lead') || str_contains($lk, 'box')
+            str_contains($lk, 'lead') || str_contains($lk, 'box') ||
+            str_contains($lk, 'template') || str_contains($lk, 'milestone')
         );
-        return sanitize_text($value, $multiline ? 10000 : 1200, $multiline);
+        return sanitize_text($value, $multiline ? 12000 : 1200, $multiline);
     }
     if (is_array($value)) {
         $isList = array_is_list($value);

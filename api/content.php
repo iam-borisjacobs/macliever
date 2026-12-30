@@ -75,6 +75,9 @@ $sectionKey = sanitize_text($body['section'] ?? '', 64, false);
 if (!in_array($sectionKey, valid_section_keys(), true)) {
     json_error('Invalid content section key.', 422);
 }
+if (!admin_has_permission($admin, section_permission_key($sectionKey))) {
+    json_error('Your role does not have permission to edit this section.', 403);
+}
 
 if (!isset($body['data']) || !is_array($body['data'])) {
     json_error('Section payload must be a JSON object.', 422);
@@ -88,9 +91,35 @@ if ($encoded === false) {
 
 $expectedUpdatedAt = sanitize_text($body['expectedUpdatedAt'] ?? '', 32, false);
 $forceOverwrite = !empty($body['force']);
+$customSummary = sanitize_text($body['changeSummary'] ?? '', 200, false);
 $unchanged = false;
 $conflictAt = null;
 $savedAt = null;
+
+function build_change_summary(?string $prevJson, array $nextData, string $custom = ''): string {
+    if ($custom !== '') {
+        return $custom;
+    }
+    $prev = $prevJson ? json_decode($prevJson, true) : null;
+    if (!is_array($prev)) {
+        return 'Initial section snapshot';
+    }
+    $changed = [];
+    $keys = array_unique(array_merge(array_keys($prev), array_keys($nextData)));
+    foreach ($keys as $k) {
+        $a = $prev[$k] ?? null;
+        $b = $nextData[$k] ?? null;
+        if (json_encode($a) !== json_encode($b)) {
+            $changed[] = (string)$k;
+        }
+    }
+    if (!$changed) {
+        return 'Content updated';
+    }
+    $shown = array_slice($changed, 0, 4);
+    $more = count($changed) > 4 ? (' +' . (count($changed) - 4) . ' more') : '';
+    return 'Updated: ' . implode(', ', $shown) . $more;
+}
 
 $pdo->beginTransaction();
 try {
@@ -113,13 +142,15 @@ try {
         $conflictAt = (string)$existing['updated_at'];
         $pdo->rollBack();
     } else {
+        $summary = build_change_summary($existing['payload_json'] ?? null, $cleanData, $customSummary);
         if ($existing && !empty($existing['payload_json'])) {
             $revIns = $pdo->prepare(
-                'INSERT INTO content_revisions (section_key, payload_json, saved_by) VALUES (:k, :p, :u)'
+                'INSERT INTO content_revisions (section_key, payload_json, change_summary, saved_by) VALUES (:k, :p, :cs, :u)'
             );
             $revIns->execute([
                 ':k' => $sectionKey,
                 ':p' => $existing['payload_json'],
+                ':cs' => $summary,
                 ':u' => $admin['username'],
             ]);
 
