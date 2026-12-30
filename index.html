@@ -1871,6 +1871,256 @@
         }
       }
 
+      /* Coming Soon Badges & Full Executive Notice Screen (Ventures & Pages) */
+      .venture-coming-pill {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(18, 34, 26, 0.84);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(229, 186, 78, 0.56);
+        color: #f3d279;
+        font-family: var(--font-ui);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        line-height: 1;
+        box-shadow: 0 6px 20px rgba(10, 20, 15, 0.28);
+        pointer-events: none;
+      }
+
+      .venture-coming-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #e5ba4e;
+        box-shadow: 0 0 0 3px rgba(229, 186, 78, 0.24);
+        flex-shrink: 0;
+      }
+
+      .venture-strip--coming-soon .venture-strip-cta {
+        background-color: rgba(24, 46, 35, 0.92);
+        color: #f3d279;
+        border: 1px solid rgba(229, 186, 78, 0.48);
+      }
+
+      .venture-strip--coming-soon:hover .venture-strip-cta,
+      .venture-strip--coming-soon:focus-visible .venture-strip-cta {
+        background-color: #1c3629;
+        color: #f8df96;
+      }
+
+      .coming-soon-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(24, 48, 36, 0.09);
+        border: 1px solid rgba(154, 110, 16, 0.36);
+        color: #825b0b;
+        font-family: var(--font-ui);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+
+      .coming-soon-chip::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #b7851c;
+        flex-shrink: 0;
+      }
+
+      .nav-coming-tag {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 7px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(229, 186, 78, 0.16);
+        border: 1px solid rgba(229, 186, 78, 0.42);
+        color: #8a620d;
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        line-height: 1.25;
+        vertical-align: middle;
+      }
+
+      .site-footer .nav-coming-tag {
+        background: rgba(229, 186, 78, 0.15);
+        border-color: rgba(229, 186, 78, 0.36);
+        color: #ecc968;
+      }
+
+      .coming-soon-stage {
+        padding-top: clamp(118px, 14vh, 152px);
+        padding-bottom: clamp(64px, 9vh, 108px);
+      }
+
+      .coming-soon-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        background: linear-gradient(145deg, #162a20 0%, #0f1d16 100%);
+        border: 1px solid rgba(229, 186, 78, 0.24);
+        box-shadow: 0 28px 72px rgba(15, 29, 22, 0.22);
+        color: #f4f5ef;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        align-items: stretch;
+      }
+
+      .coming-soon-card--single {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 860px;
+        margin: 0 auto;
+      }
+
+      .coming-soon-copy {
+        padding: clamp(32px, 4.6vw, 60px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 18px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .coming-soon-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(229, 186, 78, 0.12);
+        border: 1px solid rgba(229, 186, 78, 0.42);
+        color: #f3d279;
+        font-family: var(--font-ui);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .coming-soon-heading {
+        font-family: var(--font-metric);
+        font-size: clamp(34px, 4.4vw, 56px);
+        font-weight: 400;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+        margin: 0;
+      }
+
+      .coming-soon-tagline {
+        font-size: clamp(16px, 1.5vw, 19px);
+        color: #e5c66e;
+        line-height: 1.45;
+        margin: 0;
+      }
+
+      .coming-soon-text {
+        font-size: clamp(15px, 1.2vw, 16.5px);
+        line-height: 1.68;
+        color: rgba(232, 237, 226, 0.86);
+        max-width: 54ch;
+        margin: 0;
+      }
+
+      .coming-soon-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .coming-soon-actions .btn-ui.pill-gold {
+        background: #e5ba4e;
+        color: #0e1b14;
+        border: 1px solid #e5ba4e;
+        font-weight: 600;
+      }
+
+      .coming-soon-actions .btn-ui.pill-gold:hover {
+        background: #f2ca62;
+        border-color: #f2ca62;
+      }
+
+      .coming-soon-visual {
+        position: relative;
+        min-height: 340px;
+        overflow: hidden;
+        background: #101e17;
+      }
+
+      .coming-soon-visual img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.78;
+        filter: saturate(0.88) contrast(1.04);
+      }
+
+      .coming-soon-visual::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(to right, #12231a 0%, rgba(18, 35, 26, 0.24) 36%, rgba(18, 35, 26, 0.14) 100%),
+          linear-gradient(to top, rgba(15, 29, 22, 0.76) 0%, transparent 55%);
+      }
+
+      .coming-soon-visual-caption {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        bottom: 22px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: rgba(244, 245, 239, 0.85);
+      }
+
+      @media (max-width: 900px) {
+        .coming-soon-card {
+          grid-template-columns: 1fr;
+        }
+
+        .coming-soon-visual {
+          min-height: 240px;
+          order: -1;
+        }
+
+        .coming-soon-visual::after {
+          background: linear-gradient(to top, #12231a 0%, rgba(18, 35, 26, 0.22) 55%, rgba(18, 35, 26, 0.08) 100%);
+        }
+      }
+
       /* Venture Ecosystem Editorial 2x2 Showcase */
       .ventures-grid {
         display: grid;
@@ -6776,6 +7026,13 @@
           </div>
         </section>
       </div>
+
+      <!-- ===============================================================
+           VIEW 10: UNIVERSAL PAGE COMING SOON NOTICE (ADMIN ON/OFF TOGGLE)
+           =============================================================== -->
+      <div class="page-view" id="view-coming-soon" data-view="coming-soon">
+        <div id="pageComingSoonMount"></div>
+      </div>
     </main>
 
     <!-- Join Our Community Modal Popup -->
@@ -7275,6 +7532,10 @@
             fullTitle: 'M-Studios: MACLIEVER Studios',
             sector: 'Media, Storytelling & Creative',
             category: 'media',
+            comingSoon: true,
+            comingSoonTitle: 'M-Studios is Coming Soon.',
+            comingSoonMessage:
+              'We are building MACLIEVER’s creative, film and storytelling studio. Original productions, creative collaborations and launch announcements will be unveiled soon.',
             tagline: 'Stories, ideas and culture built across platforms.',
             summary:
               'MACLIEVER’s creative, media and storytelling expression, built as a platform for developing compelling stories, original content and productions that entertain, inform and build culture.',
@@ -7426,21 +7687,28 @@
         function ventureCardMarkup(v) {
           const slug = encodeURIComponent(String(v.slug || 'm1'));
           const img = safeUrl(v.image, '/src/assets/images/macliever_m1_healthcare_1798283622992.jpg');
+          const isSoon = Boolean(v.comingSoon);
           return `
-            <article class="venture-card">
-              <a href="#/ventures/${slug}" class="venture-media" aria-label="Explore ${escHtml(v.fullTitle || v.name)}">
+            <article class="venture-card${isSoon ? ' venture-card--coming-soon' : ''}">
+              <a href="#/ventures/${slug}" class="venture-media" aria-label="${isSoon ? 'Coming Soon: ' : 'Explore '}${escHtml(v.fullTitle || v.name)}">
                 <img
                   src="${escHtml(img)}"
                   alt="${escHtml(v.imageAlt || v.name)}"
                   referrerpolicy="no-referrer"
                   loading="lazy"
                 />
+                ${
+                  isSoon
+                    ? '<span class="venture-coming-pill"><span class="venture-coming-dot" aria-hidden="true"></span>Coming Soon</span>'
+                    : ''
+                }
               </a>
               <div class="venture-body">
                 <div class="meta-line">
                   <span>${escHtml(v.code)}</span>
                   <span class="meta-sep" aria-hidden="true">·</span>
                   <span>${escHtml(v.sector)}</span>
+                  ${isSoon ? '<span class="coming-soon-chip">Coming Soon</span>' : ''}
                 </div>
                 <h3 class="venture-title">
                   <a href="#/ventures/${slug}">${escHtml(v.name)}</a>
@@ -7449,7 +7717,7 @@
                 <p class="venture-desc">${escHtml(v.summary)}</p>
                 <div class="venture-foot">
                   <a href="#/ventures/${slug}" class="text-link">
-                    Explore ${escHtml(v.code)}
+                    ${isSoon ? 'Coming Soon · View Notice' : `Explore ${escHtml(v.code)}`}
                     <span aria-hidden="true">→</span>
                   </a>
                 </div>
@@ -7490,12 +7758,13 @@
             const railPos = railPositions[idx % railPositions.length];
             const sizeMod =
               vertLabel.length <= 4 ? 'xl' : vertLabel.length <= 12 ? 'lg' : 'md';
+            const isSoon = Boolean(v.comingSoon);
 
             return `
               <a
                 href="#/ventures/${slug}"
-                class="venture-strip"
-                aria-label="Explore ${escHtml(v.fullTitle || v.name)}"
+                class="venture-strip${isSoon ? ' venture-strip--coming-soon' : ''}"
+                aria-label="${isSoon ? 'Coming Soon: ' : 'Explore '}${escHtml(v.fullTitle || v.name)}"
               >
                 <img
                   src="${escHtml(img)}"
@@ -7505,6 +7774,11 @@
                   loading="lazy"
                 />
                 <div class="venture-strip-scrim" aria-hidden="true"></div>
+                ${
+                  isSoon
+                    ? '<span class="venture-coming-pill"><span class="venture-coming-dot" aria-hidden="true"></span>Coming Soon</span>'
+                    : ''
+                }
                 <div class="venture-strip-rail venture-strip-rail--${railPos}" aria-hidden="true">
                   <span class="venture-strip-vert venture-strip-vert--${sizeMod} venture-strip-vert--${isOutline ? 'outline' : 'solid'}">
                     ${escHtml(vertLabel)}
@@ -7517,7 +7791,7 @@
                     <p class="venture-strip-tagline">${escHtml(v.tagline)}</p>
                     <p class="venture-strip-summary">${escHtml(v.summary)}</p>
                     <span class="venture-strip-cta">
-                      Explore ${escHtml(v.code || v.name)}
+                      ${isSoon ? 'Coming Soon · View Notice' : `Explore ${escHtml(v.code || v.name)}`}
                       <span aria-hidden="true">→</span>
                     </span>
                   </div>
@@ -7562,7 +7836,10 @@
           el.innerHTML = VENTURES.map(
             (v) => `
               <a href="#/ventures/${encodeURIComponent(String(v.slug || 'm1'))}" class="group-child-node">
-                <span class="meta-line">${escHtml(v.code)}</span>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%">
+                  <span class="meta-line">${escHtml(v.code)}</span>
+                  ${v.comingSoon ? '<span class="coming-soon-chip">Coming Soon</span>' : ''}
+                </div>
                 <strong style="font-size: 16px; font-weight: 500; color: var(--ink)">${escHtml(v.name)}</strong>
                 <span style="font-size: 13.5px; color: var(--ink-soft); line-height: 1.45">${escHtml(v.sector)}</span>
               </a>
@@ -7576,6 +7853,109 @@
           const v = VENTURES.find((item) => item.slug === slug) || VENTURES[0];
           const siblings = VENTURES.filter((item) => item.slug !== v.slug);
           const img = safeUrl(v.image, '/src/assets/images/macliever_m1_healthcare_1798283622992.jpg');
+
+          const siblingsSectionHtml = `
+            <section class="section section--wall">
+              <div class="container">
+                <div class="section-header-row">
+                  <div>
+                    <p class="section-kicker">MACLIEVER Ecosystem</p>
+                    <h2 class="section-title section-title--wide">Explore Sibling Ventures</h2>
+                  </div>
+                  <a href="#/ventures" class="text-link">
+                    Back to Ventures Hub
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+
+                <div class="sibling-grid">
+                  ${siblings
+                    .map(
+                      (s) => `
+                        <a href="#/ventures/${encodeURIComponent(String(s.slug || ''))}" class="sibling-card">
+                          <div class="meta-line">
+                            <span>${escHtml(s.code)}</span>
+                            <span class="meta-sep" aria-hidden="true">·</span>
+                            <span>${escHtml(s.sector)}</span>
+                            ${s.comingSoon ? '<span class="coming-soon-chip">Coming Soon</span>' : ''}
+                          </div>
+                          <strong style="font-size: 20px; font-weight: 500; color: var(--ink)">${escHtml(s.name)}</strong>
+                          <span style="font-size: 14.5px; color: var(--ink-soft); line-height: 1.55">${escHtml(s.tagline)}</span>
+                        </a>
+                      `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </section>
+          `;
+
+          if (v.comingSoon) {
+            const csTitle = String(v.comingSoonTitle || `${v.name} is Coming Soon.`).trim();
+            const csMsg = String(
+              v.comingSoonMessage ||
+                `We are carefully developing ${v.name} under the MACLIEVER Group. Official launch milestones, partnerships and announcements will be shared soon.`
+            ).trim();
+
+            mount.innerHTML = `
+              <section class="coming-soon-stage">
+                <div class="container">
+                  <div class="breadcrumb" style="margin-bottom: 24px">
+                    <a href="#/">Home</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="#/ventures">Ventures</a>
+                    <span aria-hidden="true">/</span>
+                    <span>${escHtml(v.name)}</span>
+                  </div>
+
+                  <div class="coming-soon-card">
+                    <div class="coming-soon-copy">
+                      <span class="coming-soon-status-pill">
+                        <span class="venture-coming-dot" aria-hidden="true"></span>
+                        Coming Soon · ${escHtml(v.sector || v.code || 'MACLIEVER Venture')}
+                      </span>
+                      <h1 class="coming-soon-heading">${escHtml(csTitle)}</h1>
+                      ${v.tagline ? `<p class="coming-soon-tagline">${escHtml(v.tagline)}</p>` : ''}
+                      <p class="coming-soon-text">${escHtml(csMsg)}</p>
+                      <div class="coming-soon-actions">
+                        <button
+                          type="button"
+                          class="btn-ui pill-gold"
+                          data-contact-preset="Partnership"
+                          data-contact-venture="${escHtml(v.contactVenture || v.name)}"
+                        >
+                          Register Interest
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-ui pill-outline-light"
+                          data-open-community="1"
+                        >
+                          Join Community Updates
+                        </button>
+                        <a href="#/ventures" class="btn-ui pill-outline-light">Explore All Ventures</a>
+                      </div>
+                    </div>
+
+                    <div class="coming-soon-visual">
+                      <img
+                        src="${escHtml(img)}"
+                        alt="${escHtml(v.imageAlt || v.name)}"
+                        referrerpolicy="no-referrer"
+                      />
+                      <div class="coming-soon-visual-caption">
+                        <span>${escHtml(v.fullTitle || v.name)}</span>
+                        <span>MACLIEVER</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              ${siblingsSectionHtml}
+            `;
+            return;
+          }
 
           mount.innerHTML = `
             <section class="page-hero">
@@ -7655,38 +8035,7 @@
               </div>
             </section>
 
-            <section class="section section--wall">
-              <div class="container">
-                <div class="section-header-row">
-                  <div>
-                    <p class="section-kicker">MACLIEVER Ecosystem</p>
-                    <h2 class="section-title section-title--wide">Explore Sibling Ventures</h2>
-                  </div>
-                  <a href="#/ventures" class="text-link">
-                    Back to Ventures Hub
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-
-                <div class="sibling-grid">
-                  ${siblings
-                    .map(
-                      (s) => `
-                        <a href="#/ventures/${encodeURIComponent(String(s.slug || ''))}" class="sibling-card">
-                          <div class="meta-line">
-                            <span>${escHtml(s.code)}</span>
-                            <span class="meta-sep" aria-hidden="true">·</span>
-                            <span>${escHtml(s.sector)}</span>
-                          </div>
-                          <strong style="font-size: 20px; font-weight: 500; color: var(--ink)">${escHtml(s.name)}</strong>
-                          <span style="font-size: 14.5px; color: var(--ink-soft); line-height: 1.55">${escHtml(s.tagline)}</span>
-                        </a>
-                      `
-                    )
-                    .join('')}
-                </div>
-              </div>
-            </section>
+            ${siblingsSectionHtml}
           `;
         }
 
@@ -7826,10 +8175,19 @@
         function renderPartnershipTracks() {
           const el = document.getElementById('partnershipTracksGrid');
           if (!el) return;
-          el.innerHTML = PARTNERSHIP_TRACKS.map(
-            (t) => `
+          el.innerHTML = PARTNERSHIP_TRACKS.map((t) => {
+            const linkedVenture = VENTURES.find(
+              (v) =>
+                v.comingSoon &&
+                (String(v.name || '').toLowerCase() === String(t.presetVenture || '').toLowerCase() ||
+                  String(v.contactVenture || '').toLowerCase() === String(t.presetVenture || '').toLowerCase())
+            );
+            return `
               <div class="track-card">
-                <div class="meta-line">${escHtml(t.kicker)}</div>
+                <div class="meta-line">
+                  <span>${escHtml(t.kicker)}</span>
+                  ${linkedVenture ? `<span class="coming-soon-chip">${escHtml(linkedVenture.name)} · Coming Soon</span>` : ''}
+                </div>
                 <h3 class="venture-title" style="font-size: 24px">${escHtml(t.title)}</h3>
                 <p class="venture-desc">${escHtml(t.desc)}</p>
                 <div style="margin-top: auto; padding-top: 8px">
@@ -7843,8 +8201,8 @@
                   </button>
                 </div>
               </div>
-            `
-          ).join('');
+            `;
+          }).join('');
         }
 
         const PILLAR_SLIDE_MS = 10000;
@@ -8101,6 +8459,141 @@
         }
 
         const CMS_SEO = {};
+        const CMS_COMING_SOON_PAGES = {};
+        const VIEW_TO_CMS_SECTION = {
+          home: 'home',
+          about: 'about',
+          'operating-model': 'operating_model',
+          organization: 'organization',
+          ventures: 'ventures',
+          impact: 'impact',
+          stories: 'dispatch',
+          partnerships: 'partnerships',
+          contact: 'contact',
+        };
+        const PAGE_DISPLAY_LABELS = {
+          about: 'About Us',
+          operating_model: 'Operating Model',
+          organization: 'Organization',
+          ventures: 'Our Ventures',
+          impact: 'Impact & Community',
+          dispatch: 'Ideas & Dispatch',
+          partnerships: 'Partnerships & Careers',
+          contact: 'Contact Us',
+        };
+
+        function renderPageComingSoon(cmsKey, viewKey) {
+          const mount = document.getElementById('pageComingSoonMount');
+          if (!mount) return;
+          const cfg = CMS_COMING_SOON_PAGES[cmsKey] || {};
+          const pageLabel = PAGE_DISPLAY_LABELS[cmsKey] || 'This Page';
+          const title = String(cfg.title || `${pageLabel} is Coming Soon.`).trim();
+          const message = String(
+            cfg.message ||
+              `We are preparing an updated experience for ${pageLabel}. Check back soon or connect with MACLIEVER for direct updates.`
+          ).trim();
+          const contactOpen = !(CMS_COMING_SOON_PAGES.contact && CMS_COMING_SOON_PAGES.contact.enabled);
+          const venturesOpen = !(CMS_COMING_SOON_PAGES.ventures && CMS_COMING_SOON_PAGES.ventures.enabled);
+
+          mount.innerHTML = `
+            <section class="coming-soon-stage">
+              <div class="container">
+                <div class="breadcrumb" style="margin-bottom: 24px">
+                  <a href="#/">Home</a>
+                  <span aria-hidden="true">/</span>
+                  <span>${escHtml(pageLabel)}</span>
+                </div>
+
+                <div class="coming-soon-card coming-soon-card--single">
+                  <div class="coming-soon-copy">
+                    <span class="coming-soon-status-pill">
+                      <span class="venture-coming-dot" aria-hidden="true"></span>
+                      Coming Soon · MACLIEVER
+                    </span>
+                    <h1 class="coming-soon-heading">${escHtml(title)}</h1>
+                    <p class="coming-soon-text">${escHtml(message)}</p>
+                    <div class="coming-soon-actions">
+                      <a href="#/" class="btn-ui pill-gold">Return Home</a>
+                      ${venturesOpen && viewKey !== 'ventures' ? '<a href="#/ventures" class="btn-ui pill-outline-light">Explore Ventures</a>' : ''}
+                      ${contactOpen && viewKey !== 'contact' ? '<a href="#/contact" class="btn-ui pill-outline-light">Contact MACLIEVER</a>' : ''}
+                      <button type="button" class="btn-ui pill-outline-light" data-open-community="1">Join Community</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          `;
+        }
+
+        function syncComingSoonBadges() {
+          const soonVentureSlugs = new Set(
+            VENTURES.filter((v) => v && v.comingSoon).map((v) => String(v.slug || '').toLowerCase())
+          );
+
+          // 1. Mobile drawer & Footer links pointing to any Coming Soon venture or Coming Soon page
+          const hashToPageKey = {
+            '#/about': 'about',
+            '#/operating-model': 'operating_model',
+            '#/organization': 'organization',
+            '#/ventures': 'ventures',
+            '#/impact': 'impact',
+            '#/stories': 'dispatch',
+            '#/dispatch': 'dispatch',
+            '#/partnerships': 'partnerships',
+            '#/contact': 'contact',
+          };
+
+          document.querySelectorAll('#mobileMenu a[href^="#/"], .site-footer a[href^="#/"]').forEach((a) => {
+            const href = String(a.getAttribute('href') || '').toLowerCase();
+            let isSoon = false;
+            const vMatch = href.match(/^#\/ventures\/([^/?#]+)$/);
+            if (vMatch && soonVentureSlugs.has(decodeURIComponent(vMatch[1]))) {
+              isSoon = true;
+            } else if (hashToPageKey[href] && CMS_COMING_SOON_PAGES[hashToPageKey[href]]?.enabled) {
+              isSoon = true;
+            }
+            const existing = a.querySelector('.nav-coming-tag');
+            if (isSoon && !existing) {
+              const tag = document.createElement('span');
+              tag.className = 'nav-coming-tag';
+              tag.textContent = 'Coming Soon';
+              a.appendChild(tag);
+            } else if (!isSoon && existing) {
+              existing.remove();
+            }
+          });
+
+          // 2. Organization director cards (and any page cards) linking directly to a Coming Soon venture
+          document.querySelectorAll('#view-organization .org-director-card').forEach((card) => {
+            const link = card.querySelector('a[href^="#/ventures/"]');
+            if (!link) return;
+            const m = String(link.getAttribute('href') || '').toLowerCase().match(/^#\/ventures\/([^/?#]+)$/);
+            const isSoon = Boolean(m && soonVentureSlugs.has(decodeURIComponent(m[1])));
+            const kicker = card.querySelector('.org-role-kicker');
+            let chip = card.querySelector('.coming-soon-chip[data-auto-soon="1"]');
+            if (isSoon) {
+              if (!chip && kicker) {
+                chip = document.createElement('span');
+                chip.className = 'coming-soon-chip';
+                chip.dataset.autoSoon = '1';
+                chip.style.marginLeft = '8px';
+                chip.textContent = 'Coming Soon';
+                kicker.insertAdjacentElement('afterend', chip);
+              }
+              if (!link.dataset.origHtml) link.dataset.origHtml = link.innerHTML;
+              const vObj = VENTURES.find((x) => String(x.slug || '').toLowerCase() === decodeURIComponent(m[1]));
+              link.innerHTML = `${escHtml((vObj && vObj.name) || 'Venture')} · Coming Soon <span aria-hidden="true">→</span>`;
+            } else {
+              if (chip) chip.remove();
+              if (link.dataset.origHtml) {
+                link.innerHTML = link.dataset.origHtml;
+              }
+            }
+          });
+
+          // 3. Re-render Partnership tracks so any Coming Soon venture badge stays in sync
+          renderPartnershipTracks();
+        }
 
         function setDocumentTitle(routeKey, ventureSlug) {
           const metaDesc = document.querySelector('meta[name="description"]');
@@ -8241,7 +8734,7 @@
           }
         }
 
-        function activateView(viewKey, subSlug, scrollToTop) {
+        function activateView(viewKey, subSlug, scrollToTop, skipTrack) {
           const prevRoute = currentRouteKey;
           currentRouteKey = viewKey;
           setMobileMenuOpen(false);
@@ -8249,8 +8742,16 @@
             setCommunityModalOpen(false);
           }
 
+          const cmsKey = VIEW_TO_CMS_SECTION[viewKey];
+          const isPageComingSoon =
+            Boolean(cmsKey && cmsKey !== 'home' && CMS_COMING_SOON_PAGES[cmsKey] && CMS_COMING_SOON_PAGES[cmsKey].enabled);
+          const effectiveViewKey = isPageComingSoon ? 'coming-soon' : viewKey;
+          if (isPageComingSoon) {
+            renderPageComingSoon(cmsKey, viewKey);
+          }
+
           pageViews.forEach((el) => {
-            el.classList.toggle('is-active', el.dataset.view === viewKey);
+            el.classList.toggle('is-active', el.dataset.view === effectiveViewKey);
           });
 
           const navMatch =
@@ -8288,7 +8789,9 @@
             philosophySliderCtrl.syncRoute(viewKey === 'about');
           }
 
-          trackPublicPageView(viewKey, subSlug);
+          if (!skipTrack) {
+            trackPublicPageView(viewKey, subSlug);
+          }
         }
 
         window.addEventListener('hashchange', resolveRoute);
@@ -9016,8 +9519,17 @@
         function applyCmsContent(cms) {
           if (!cms || typeof cms !== 'object') return;
           Object.entries(cms).forEach(([k, val]) => {
-            if (val && typeof val === 'object' && val.seo && typeof val.seo === 'object') {
-              CMS_SEO[k] = val.seo;
+            if (val && typeof val === 'object') {
+              if (val.seo && typeof val.seo === 'object') {
+                CMS_SEO[k] = val.seo;
+              }
+              if (k !== 'home' && k !== 'global' && k !== 'community') {
+                CMS_COMING_SOON_PAGES[k] = {
+                  enabled: Boolean(val.comingSoon),
+                  title: String(val.comingSoonTitle || ''),
+                  message: String(val.comingSoonMessage || ''),
+                };
+              }
             }
           });
 
@@ -9990,6 +10502,15 @@
               applySectionOrder(coView, co.sectionOrder, co.hiddenSections);
             }
           }
+          syncComingSoonBadges();
+          if (currentRouteKey && currentRouteKey !== 'home') {
+            if (currentRouteKey === 'venture-detail') {
+              const parts = (window.location.hash || '').replace(/^#/, '').split('/').filter(Boolean);
+              renderVentureDetail(parts[1] || (VENTURES[0] && VENTURES[0].slug) || 'm1');
+            } else {
+              activateView(currentRouteKey, null, false, true);
+            }
+          }
           setDocumentTitle(currentRouteKey);
         }
 
@@ -10885,6 +11406,7 @@
         }
 
         // Resolve initial route and start kinetic hero studio
+        syncComingSoonBadges();
         resolveRoute();
         initKineticStudio();
       })();

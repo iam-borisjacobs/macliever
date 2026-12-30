@@ -1014,12 +1014,137 @@
     return [...merged, ...pinnedBottomIds];
   }
 
+  const COMING_SOON_PAGES = [
+    { key: 'about', label: 'About Us', route: '#/about' },
+    { key: 'operating_model', label: 'Operating Model', route: '#/operating-model' },
+    { key: 'organization', label: 'Organization', route: '#/organization' },
+    { key: 'ventures', label: 'Ventures Hub', route: '#/ventures' },
+    { key: 'impact', label: 'Impact & Community', route: '#/impact' },
+    { key: 'dispatch', label: 'Ideas & Dispatch', route: '#/stories' },
+    { key: 'partnerships', label: 'Partnerships & Careers', route: '#/partnerships' },
+    { key: 'contact', label: 'Contact Page', route: '#/contact' },
+  ];
+
+  async function quickToggleComingSoon(targetType, key, enabled) {
+    const sectionKey = targetType === 'venture' ? 'ventures' : key;
+    if (!canEditSection(sectionKey)) {
+      throw new Error('Your role does not have permission to update this section.');
+    }
+    const base = clone(state.content[sectionKey] || {});
+    let label = sectionKey;
+
+    if (targetType === 'venture') {
+      base.items = Array.isArray(base.items) ? base.items : [];
+      const item = base.items.find((x) => String(x.slug || '') === String(key));
+      if (!item) throw new Error('Venture not found.');
+      item.comingSoon = Boolean(enabled);
+      if (enabled && !item.comingSoonTitle) {
+        item.comingSoonTitle = `${item.name || 'Venture'} is Coming Soon.`;
+      }
+      label = item.name || key;
+    } else {
+      const meta = COMING_SOON_PAGES.find((p) => p.key === key);
+      base.comingSoon = Boolean(enabled);
+      label = meta ? meta.label : key;
+    }
+
+    const res = await apiFetch('content.php', {
+      method: 'POST',
+      body: {
+        section: sectionKey,
+        data: base,
+        expectedUpdatedAt: state.sectionUpdatedAt[sectionKey] || '',
+        force: true,
+      },
+    });
+    state.content[sectionKey] = clone(res.data);
+    if (res.savedAt) state.sectionUpdatedAt[sectionKey] = res.savedAt;
+    if (state.activeTab === sectionKey) {
+      state.draft = clone(res.data);
+    }
+    if (typeof window.MACLIEVER_ADMIN.renderSidebar === 'function') {
+      window.MACLIEVER_ADMIN.renderSidebar();
+    }
+    toast(`${label}: Coming Soon turned ${enabled ? 'ON' : 'OFF'}`);
+    return res.data;
+  }
+
+  function renderPageComingSoonControl(d, tabId) {
+    const meta = COMING_SOON_PAGES.find((p) => p.key === tabId);
+    if (!meta) return null;
+
+    const wrap = el('div', { className: `coming-soon-bar${d.comingSoon ? ' is-on' : ''}` });
+    const statusBadge = el('span', {
+      className: `badge ${d.comingSoon ? 'badge-gold' : 'badge-success'}`,
+      text: d.comingSoon ? 'COMING SOON ACTIVE' : 'LIVE PAGE',
+    });
+    const fieldsWrap = el('div', {
+      className: 'grid-2',
+      style: { display: d.comingSoon ? '' : 'none' },
+    }, [
+      textField('Coming Soon Headline (Optional)', d.comingSoonTitle ?? '', (v) => { d.comingSoonTitle = v; }, {
+        placeholder: `${meta.label} is Coming Soon.`,
+        span2: true,
+      }),
+      textareaField('Coming Soon Message (Optional)', d.comingSoonMessage ?? '', (v) => { d.comingSoonMessage = v; }, {
+        placeholder: `We are preparing an updated experience for ${meta.label}. Check back soon or connect with MACLIEVER for direct updates.`,
+        span2: true,
+      }),
+    ]);
+
+    const inp = el('input', {
+      type: 'checkbox',
+      checked: Boolean(d.comingSoon),
+      on: {
+        change: (e) => {
+          d.comingSoon = e.target.checked;
+          wrap.classList.toggle('is-on', d.comingSoon);
+          statusBadge.className = `badge ${d.comingSoon ? 'badge-gold' : 'badge-success'}`;
+          statusBadge.textContent = d.comingSoon ? 'COMING SOON ACTIVE' : 'LIVE PAGE';
+          fieldsWrap.style.display = d.comingSoon ? '' : 'none';
+          setDirty(true);
+        },
+      },
+    });
+
+    wrap.appendChild(el('div', { className: 'coming-soon-bar-top' }, [
+      el('div', { className: 'coming-soon-bar-info' }, [
+        el('div', { className: 'coming-soon-bar-title' }, [
+          el('span', { text: `${meta.label} · Coming Soon Mode` }),
+          statusBadge,
+        ]),
+        el('span', {
+          className: 'coming-soon-bar-sub',
+          text: 'Turn ON to temporarily display a Coming Soon notice on this page (your content below stays safely saved). Turn OFF anytime to bring the page back live.',
+        }),
+      ]),
+      el('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexShrink: '0' } }, [
+        el('button', {
+          type: 'button',
+          className: 'btn btn-secondary btn-xs',
+          text: 'Preview Page ↗',
+          on: { click: () => openPreviewModal(meta.route, `Preview · ${meta.label}`) },
+        }),
+        el('label', { className: 'switch', title: `Toggle Coming Soon for ${meta.label}` }, [
+          inp,
+          el('span', { className: 'switch-slider' }),
+        ]),
+      ]),
+    ]));
+    wrap.appendChild(fieldsWrap);
+    return wrap;
+  }
+
   function renderSectionStack(ws, d, getDefs, opts = {}) {
     const tabId = state.activeTab;
     const reorderable = opts.reorderable !== false;
     const pinnedFirst = reorderable ? (opts.pinnedFirst || null) : null;
     if (reorderable && !Array.isArray(d.hiddenSections)) {
       d.hiddenSections = [];
+    }
+    const pageSoonControl = opts.comingSoonControl !== false ? renderPageComingSoonControl(d, tabId) : null;
+    if (pageSoonControl) {
+      ws.appendChild(pageSoonControl);
     }
     const host = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } });
     ws.appendChild(host);
@@ -1585,6 +1710,7 @@
     CONTENT_SECTIONS,
     SECTION_ROUTES,
     SECTION_PERM,
+    COMING_SOON_PAGES,
     NAV_ICONS,
     state,
     $, $$,
@@ -1593,6 +1719,7 @@
     makeIcon,
     hasPerm,
     canEditSection,
+    quickToggleComingSoon,
     resolveAssetUrl,
     formatBytes,
     toast,

@@ -158,6 +158,94 @@
 
     renderSectionStack(ws, d, () => [
       {
+        id: 'coming_soon_switchboard',
+        title: 'Coming Soon Switchboard (Quick ON / OFF)',
+        shortTitle: 'Coming Soon',
+        desc: 'Instantly turn Coming Soon mode ON or OFF for M-Studios, any Venture, or any website page',
+        render: () => {
+          const venturesList = Array.isArray((state.content.ventures || {}).items) ? state.content.ventures.items : [];
+
+          function makeSwitchTile(title, sub, isOn, canEdit, onToggle, previewHash) {
+            const statusPill = el('span', {
+              className: `badge ${isOn ? 'badge-gold' : 'badge-success'}`,
+              text: isOn ? 'COMING SOON' : 'LIVE',
+            });
+            const tile = el('div', { className: `switchboard-item${isOn ? ' is-on' : ''}` });
+            const checkbox = el('input', {
+              type: 'checkbox',
+              checked: Boolean(isOn),
+              disabled: !canEdit,
+              on: {
+                change: async (e) => {
+                  const nextVal = e.target.checked;
+                  checkbox.disabled = true;
+                  try {
+                    await onToggle(nextVal);
+                    tile.classList.toggle('is-on', nextVal);
+                    statusPill.className = `badge ${nextVal ? 'badge-gold' : 'badge-success'}`;
+                    statusPill.textContent = nextVal ? 'COMING SOON' : 'LIVE';
+                  } catch (err) {
+                    checkbox.checked = !nextVal;
+                    toast(err.message, 'danger');
+                  } finally {
+                    checkbox.disabled = !canEdit;
+                  }
+                },
+              },
+            });
+
+            tile.appendChild(el('div', { className: 'switchboard-item-info' }, [
+              el('strong', {}, [el('span', { text: title }), statusPill]),
+              el('span', { text: sub }),
+            ]));
+            tile.appendChild(el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: '0' } }, [
+              previewHash ? el('button', {
+                type: 'button',
+                className: 'btn btn-ghost btn-xs',
+                text: 'Preview',
+                on: { click: () => openPreviewModal(previewHash, `Preview · ${title}`) },
+              }) : null,
+              el('label', { className: 'switch' }, [checkbox, el('span', { className: 'switch-slider' })]),
+            ]));
+            return tile;
+          }
+
+          return [
+            el('p', {
+              className: 'field-hint',
+              text: 'Every switch below saves immediately to MySQL. Turn a switch ON to show a Coming Soon screen and badge across the site; turn it OFF to bring the live page back instantly.',
+            }),
+            el('div', { className: 'field' }, [
+              el('label', { className: 'field-label', text: 'Ventures (M1 · MX · MacHenry Foundation · M-Studios)' }),
+              el('div', { className: 'switchboard-grid' }, venturesList.map((v) =>
+                makeSwitchTile(
+                  v.name || v.code || 'Venture',
+                  `${v.sector || 'Operating Venture'} · #/ventures/${v.slug || ''}`,
+                  Boolean(v.comingSoon),
+                  A.canEditSection('ventures'),
+                  (val) => A.quickToggleComingSoon('venture', v.slug, val),
+                  `#/ventures/${v.slug || ''}`
+                )
+              )),
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { className: 'field-label', text: 'Website Pages (Global ON / OFF)' }),
+              el('div', { className: 'switchboard-grid' }, (A.COMING_SOON_PAGES || []).map((p) => {
+                const secData = state.content[p.key] || {};
+                return makeSwitchTile(
+                  p.label,
+                  p.route,
+                  Boolean(secData.comingSoon),
+                  A.canEditSection(p.key),
+                  (val) => A.quickToggleComingSoon('page', p.key, val),
+                  p.route
+                );
+              })),
+            ]),
+          ];
+        },
+      },
+      {
         id: 'identity',
         title: 'Website Identity, SEO Defaults & Preloader',
         shortTitle: 'Identity',
@@ -920,11 +1008,65 @@
               }
               drawGallery();
 
+              const soonBadge = el('span', {
+                className: `badge ${v.comingSoon ? 'badge-gold' : 'badge-success'}`,
+                text: v.comingSoon ? 'COMING SOON ACTIVE' : 'LIVE VENTURE',
+              });
+              const soonFields = el('div', {
+                className: 'grid-2',
+                style: { display: v.comingSoon ? '' : 'none' },
+              }, [
+                textField('Coming Soon Headline', v.comingSoonTitle ?? '', (val) => { v.comingSoonTitle = val; }, {
+                  placeholder: `${v.name || 'Venture'} is Coming Soon.`,
+                  span2: true,
+                }),
+                textareaField('Coming Soon Message', v.comingSoonMessage ?? '', (val) => { v.comingSoonMessage = val; }, {
+                  placeholder: `We are building ${v.name || 'this venture'} under the MACLIEVER Group. Launch details will be shared soon.`,
+                  span2: true,
+                }),
+              ]);
+              const soonBar = el('div', { className: `coming-soon-bar${v.comingSoon ? ' is-on' : ''}` }, [
+                el('div', { className: 'coming-soon-bar-top' }, [
+                  el('div', { className: 'coming-soon-bar-info' }, [
+                    el('div', { className: 'coming-soon-bar-title' }, [
+                      el('span', { text: `${v.name || 'Venture'} · Coming Soon Mode` }),
+                      soonBadge,
+                    ]),
+                    el('span', {
+                      className: 'coming-soon-bar-sub',
+                      text: 'When ON, shows a Coming Soon badge on the Home/About Venture Ecosystem strip, Ventures Hub, Organization, Footer & Mobile menu, and displays a Coming Soon notice page when clicked.',
+                    }),
+                  ]),
+                  el('label', { className: 'switch', title: `Toggle Coming Soon for ${v.name || 'Venture'}` }, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(v.comingSoon),
+                      on: {
+                        change: (e) => {
+                          v.comingSoon = e.target.checked;
+                          soonBar.classList.toggle('is-on', v.comingSoon);
+                          soonBadge.className = `badge ${v.comingSoon ? 'badge-gold' : 'badge-success'}`;
+                          soonBadge.textContent = v.comingSoon ? 'COMING SOON ACTIVE' : 'LIVE VENTURE';
+                          soonFields.style.display = v.comingSoon ? '' : 'none';
+                          setDirty(true);
+                        },
+                      },
+                    }),
+                    el('span', { className: 'switch-slider' }),
+                  ]),
+                ]),
+                soonFields,
+              ]);
+
               return el('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, [
                 el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' } }, [
-                  el('span', { className: `badge ${(v.status || 'published') === 'published' ? 'badge-success' : 'badge-warn'}`, text: `Status: ${(v.status || 'published').toUpperCase()}` }),
+                  el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, [
+                    el('span', { className: `badge ${(v.status || 'published') === 'published' ? 'badge-success' : 'badge-warn'}`, text: `Status: ${(v.status || 'published').toUpperCase()}` }),
+                    v.comingSoon ? el('span', { className: 'badge badge-gold', text: 'Coming Soon' }) : null,
+                  ]),
                   el('button', { type: 'button', className: 'btn btn-secondary btn-xs', text: `Preview ${v.name} ↗`, on: { click: () => openPreviewModal(`#/ventures/${v.slug}`, `Venture Preview · ${v.name}`) } }),
                 ]),
+                soonBar,
                 el('div', { className: 'grid-2' }, [
                   textField('Venture Name', v.name, (val) => { v.name = val; }),
                   textField('URL Slug', v.slug, (val) => { v.slug = val; }, { mono: true }),
@@ -961,7 +1103,7 @@
                 el('div', { className: 'field' }, [el('label', { className: 'field-label', text: 'Venture Gallery' }), galWrap]),
               ]);
             },
-            { draggable: true, allowDuplicate: true, addLabel: '+ Add Venture', itemLabel: (v) => `${v.code || ''} · ${v.name || 'Venture'} (${v.status || 'published'})` }
+            { draggable: true, allowDuplicate: true, addLabel: '+ Add Venture', itemLabel: (v) => `${v.code || ''} · ${v.name || 'Venture'}${v.comingSoon ? ' · COMING SOON' : ''} (${v.status || 'published'})` }
           ),
         ],
       },

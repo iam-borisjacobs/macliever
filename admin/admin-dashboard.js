@@ -428,6 +428,7 @@
       { label: 'Edit Homepage', icon: 'home', perm: 'pages', fn: () => A.openTab('home') },
       { label: 'Create Dispatch Article', icon: 'file', perm: 'dispatch', fn: () => A.openTab('dispatch') },
       { label: 'Manage Ventures', icon: 'grid', perm: 'ventures', fn: () => A.openTab('ventures') },
+      { label: 'Coming Soon Controls', icon: 'sliders', perm: 'settings', fn: () => { A.getOpenSectionSet('global', 'coming_soon_switchboard').add('coming_soon_switchboard'); A.openTab('global'); } },
       { label: 'View Inbox', icon: 'mail', perm: 'inbox', fn: () => A.openTab('inbox') },
       { label: 'Upload Media', icon: 'image', perm: 'media', fn: () => A.openTab('vault') },
       { label: 'Manage Enquiries', icon: 'briefcase', perm: 'partnerships', fn: () => A.openTab('partnerships') },

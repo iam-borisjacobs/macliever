@@ -761,6 +761,11 @@ button { cursor: pointer; }
   color: var(--ink-muted);
   border: 1px solid var(--border);
 }
+.nav-pill--soon {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid var(--gold-border);
+}
 .nav-item.active .nav-pill {
   background: rgba(0, 0, 0, 0.2);
   color: var(--accent-ink);
@@ -1024,6 +1029,56 @@ button { cursor: pointer; }
 }
 .timeline-row strong { display: block; font-weight: 700; color: var(--ink); }
 .timeline-row small { display: block; font-size: 11.5px; color: var(--ink-muted); }
+
+/* Coming Soon Page Bar & One-Click Switchboard */
+.coming-soon-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.coming-soon-bar.is-on {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+}
+.coming-soon-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.coming-soon-bar-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.coming-soon-bar-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.coming-soon-bar-sub { font-size: 12px; color: var(--ink-muted); }
+
+.switchboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.switchboard-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.switchboard-item.is-on {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+}
+.switchboard-item-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.switchboard-item-info strong { font-size: 13.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.switchboard-item-info span { font-size: 11.5px; color: var(--ink-muted); }
 
 /* ==========================================================================
    Section Flow Bar & Collapsible Reorderable Section Cards

@@ -626,7 +626,8 @@ function sanitize_cms_value(mixed $value, string $keyHint = '', int $depth = 0):
             str_contains($lk, 'more') || str_contains($lk, 'quote') ||
             str_contains($lk, 'preview') || str_contains($lk, 'prose') ||
             str_contains($lk, 'lead') || str_contains($lk, 'box') ||
-            str_contains($lk, 'template') || str_contains($lk, 'milestone')
+            str_contains($lk, 'template') || str_contains($lk, 'milestone') ||
+            str_contains($lk, 'message')
         );
         return sanitize_text($value, $multiline ? 12000 : 1200, $multiline);
     }

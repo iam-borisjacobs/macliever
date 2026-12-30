@@ -305,6 +305,13 @@
           badge = el('span', { className: 'nav-pill nav-pill--muted', text: String(totalInbox) });
         } else if (item.id === 'vault' && vaultCount > 0) {
           badge = el('span', { className: 'nav-pill nav-pill--muted', text: String(vaultCount) });
+        } else if (state.content[item.id] && state.content[item.id].comingSoon) {
+          badge = el('span', { className: 'nav-pill nav-pill--soon', text: 'Soon' });
+        } else if (item.id === 'ventures' && Array.isArray((state.content.ventures || {}).items)) {
+          const soonCnt = state.content.ventures.items.filter((v) => v && v.comingSoon).length;
+          if (soonCnt > 0) {
+            badge = el('span', { className: 'nav-pill nav-pill--soon', text: `${soonCnt} soon` });
+          }
         }
 
         nav.appendChild(el('button', {
@@ -403,6 +410,7 @@
 
       // Re-render workspace in place preserving scroll so every uploader/input binds cleanly to fresh state.draft
       const scrollY = window.scrollY;
+      renderSidebar();
       await renderWorkspace();
       window.scrollTo({ top: scrollY, behavior: 'instant' });
 
