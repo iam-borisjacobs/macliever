@@ -666,6 +666,13 @@ function sanitize_cms_value(mixed $value, string $keyHint = '', int $depth = 0):
         if (str_contains($lk, 'mapembed')) {
             return sanitize_map_embed($value);
         }
+        if ($lk === 'gscverificationmeta') {
+            $rawGsc = trim($value);
+            if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $rawGsc, $m)) {
+                $rawGsc = trim($m[1]);
+            }
+            return preg_replace('/[^A-Za-z0-9_\-]/', '', $rawGsc) ?? '';
+        }
         if (str_ends_with($lk, 'html') || $lk === 'bodyhtml' || $lk === 'fullcontenthtml') {
             return sanitize_rich_html($value);
         }

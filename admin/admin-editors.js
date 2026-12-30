@@ -304,7 +304,7 @@
           el('div', { className: 'alert alert-success', text: 'First-party privacy-respecting analytics is built in and active automatically. Optionally attach GA4 and Search Console below.' }),
           el('div', { className: 'grid-2' }, [
             textField('GA4 Measurement ID', d.ga4MeasurementId ?? '', (v) => { d.ga4MeasurementId = v; }, { mono: true, placeholder: 'G-XXXXXXXXXX', hint: 'Automatically activates gtag.js on public pages when valid.' }),
-            textField('Google Search Console Verification Token', d.gscVerificationMeta ?? '', (v) => { d.gscVerificationMeta = v; }, { mono: true, placeholder: 'Paste meta content token', hint: 'Injected as google-site-verification meta tag.' }),
+            textField('Google Search Console Verification Token', d.gscVerificationMeta ?? '', (v) => { d.gscVerificationMeta = v; }, { mono: true, placeholder: 'Paste token or full <meta> tag', hint: 'Auto-extracts the verification token. Note: Google Search Console checks static HTML in index.html (already embedded for macliever.com).' }),
           ]),
         ],
       },

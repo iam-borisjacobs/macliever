@@ -9,6 +9,7 @@
       content="MACLIEVER is a multisector parent company and venture building platform creating businesses and platforms shaped by possibility, built through action and driven by impact."
     />
     <meta name="theme-color" content="#1E3227" />
+    <meta name="google-site-verification" content="AxWbOI753RV2IQvItoXJGmqox-IttS2hyVo_WpF4OY0" />
     <link rel="canonical" href="https://macliever.com/" />
 
     <!-- Favicons & App Icons -->
@@ -9595,10 +9596,15 @@
             }
             // Inject optional Google Search Console verification tag & GA4 gtag when configured in Admin
             if (g.gscVerificationMeta && !document.querySelector('meta[name="google-site-verification"]')) {
-              const m = document.createElement('meta');
-              m.setAttribute('name', 'google-site-verification');
-              m.setAttribute('content', String(g.gscVerificationMeta).trim());
-              document.head.appendChild(m);
+              const rawGsc = String(g.gscVerificationMeta).trim();
+              const gscMatch = rawGsc.match(/content\s*=\s*["']([^"']+)["']/i);
+              const gscToken = (gscMatch ? gscMatch[1] : rawGsc).trim();
+              if (gscToken && /^[A-Za-z0-9_\-]{10,128}$/.test(gscToken)) {
+                const m = document.createElement('meta');
+                m.setAttribute('name', 'google-site-verification');
+                m.setAttribute('content', gscToken);
+                document.head.appendChild(m);
+              }
             }
             if (g.ga4MeasurementId && /^G-[A-Z0-9]{6,14}$/i.test(String(g.ga4MeasurementId).trim()) && !window.__maclieverGa4Loaded) {
               window.__maclieverGa4Loaded = true;
