@@ -153,7 +153,8 @@ if (admin_has_permission($admin, 'inbox')) {
             $plain = decrypt_string((string)$row['payload_enc'], (string)$row['enc_iv'], (string)$row['enc_tag']);
             if ($plain === null) continue;
             $d = json_decode($plain, true) ?: [];
-            $blob = ($row['ref_code'] ?? '') . ' ' . ($d['name'] ?? '') . ' ' . ($d['email'] ?? '') . ' ' . ($d['venture'] ?? '') . ' ' . ($d['message'] ?? '');
+            $channelsStr = is_array($d['channels'] ?? null) ? implode(', ', $d['channels']) : (string)($d['channel'] ?? '');
+            $blob = ($row['ref_code'] ?? '') . ' ' . ($d['name'] ?? '') . ' ' . ($d['email'] ?? '') . ' ' . ($d['venture'] ?? '') . ' ' . $channelsStr . ' ' . ($d['message'] ?? '');
             if ($matches($blob)) {
                 $results['messages'][] = [
                     'tab' => 'inbox',

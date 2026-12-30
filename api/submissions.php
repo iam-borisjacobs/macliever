@@ -68,6 +68,202 @@ function validate_real_email(string $email): array {
     return [true, ''];
 }
 
+/**
+ * Normalize joined community channel names into a clean, case-insensitively deduplicated ordered list.
+ */
+function normalize_community_channels(array $data, ?string $extraChannel = null): array {
+    $raw = [];
+    if (isset($data['channels']) && is_array($data['channels'])) {
+        foreach ($data['channels'] as $c) {
+            if (is_string($c)) $raw[] = $c;
+        }
+    }
+    if (isset($data['channel']) && is_string($data['channel']) && trim($data['channel']) !== '') {
+        foreach (explode(',', $data['channel']) as $part) {
+            $raw[] = $part;
+        }
+    }
+    if ($extraChannel !== null && trim($extraChannel) !== '') {
+        foreach (explode(',', $extraChannel) as $part) {
+            $raw[] = $part;
+        }
+    }
+    $out = [];
+    $seen = [];
+    foreach ($raw as $item) {
+        $clean = sanitize_text($item, 100, false);
+        if ($clean === '') continue;
+        $key = strtolower($clean);
+        if (!isset($seen[$key])) {
+            $seen[$key] = true;
+            $out[] = $clean;
+        }
+    }
+    return $out ?: ['Community Channel'];
+}
+
+function community_email_dedupe_hash(string $email): string {
+    return hash('sha256', 'community_email|' . strtolower(trim($email)));
+}
+
+function newsletter_email_dedupe_hash(string $email): string {
+    return hash('sha256', 'newsletter_email|' . strtolower(trim($email)));
+}
+
+/**
+ * Merge any legacy duplicate community rows for the same email into one single encrypted record
+ * preserving all joined channels, notes, assignee, and workflow status. Safe & idempotent.
+ */
+function consolidate_duplicate_community_submissions(PDO $pdo, ?string $onlyEmail = null, bool $useLock = true): ?array {
+    $lockName = 'macliever_comm_merge';
+    if ($useLock) {
+        $lk = $pdo->prepare('SELECT GET_LOCK(:ln, 5)');
+        $lk->execute([':ln' => $lockName]);
+        if ((int)$lk->fetchColumn() !== 1) {
+            return null;
+        }
+    }
+
+    $matchedRow = null;
+    try {
+        $rows = $pdo->query(
+            "SELECT id, ref_code, payload_enc, enc_iv, enc_tag, dedupe_hash, is_read, is_archived, status, assigned_to, internal_notes, created_at
+             FROM submissions
+             WHERE kind = 'community'
+             ORDER BY id ASC"
+        )->fetchAll();
+
+        $groups = [];
+        foreach ($rows as $row) {
+            $plain = decrypt_string((string)$row['payload_enc'], (string)$row['enc_iv'], (string)$row['enc_tag']);
+            if ($plain === null) continue;
+            $data = json_decode($plain, true);
+            if (!is_array($data)) continue;
+            $em = strtolower(trim((string)($data['email'] ?? '')));
+            if ($em === '') continue;
+            if ($onlyEmail !== null && $em !== strtolower(trim($onlyEmail))) continue;
+            $row['_data'] = $data;
+            $groups[$em][] = $row;
+        }
+
+        $statusRank = ['new' => 0, 'reviewed' => 1, 'in_progress' => 2, 'completed' => 3, 'rejected' => 4];
+
+        foreach ($groups as $email => $group) {
+            $canonicalHash = community_email_dedupe_hash($email);
+            $needsMerge = count($group) > 1
+                || ((string)($group[0]['dedupe_hash'] ?? '') !== $canonicalHash)
+                || !isset($group[0]['_data']['channels'])
+                || !is_array($group[0]['_data']['channels']);
+
+            if (!$needsMerge) {
+                if ($onlyEmail !== null) {
+                    $matchedRow = $group[0];
+                }
+                continue;
+            }
+
+            // Keep the newest row ID so timeline ordering stays natural, while merging channels chronologically
+            $channels = [];
+            $seenChan = [];
+            $notesList = [];
+            $assignedTo = null;
+            $bestStatus = 'new';
+            $allRead = true;
+            $allArchived = true;
+            $latestCreatedAt = (string)$group[0]['created_at'];
+
+            foreach ($group as $g) {
+                foreach (normalize_community_channels($g['_data']) as $ch) {
+                    $k = strtolower($ch);
+                    if (!isset($seenChan[$k])) {
+                        $seenChan[$k] = true;
+                        $channels[] = $ch;
+                    }
+                }
+                $note = trim((string)($g['internal_notes'] ?? ''));
+                if ($note !== '' && !in_array($note, $notesList, true)) {
+                    $notesList[] = $note;
+                }
+                if (!empty($g['assigned_to'])) {
+                    $assignedTo = (string)$g['assigned_to'];
+                }
+                $st = (string)($g['status'] ?? 'new');
+                if (($statusRank[$st] ?? 0) > ($statusRank[$bestStatus] ?? 0)) {
+                    $bestStatus = $st;
+                }
+                if (empty($g['is_read'])) $allRead = false;
+                if (empty($g['is_archived'])) $allArchived = false;
+                if ((string)$g['created_at'] > $latestCreatedAt) {
+                    $latestCreatedAt = (string)$g['created_at'];
+                }
+            }
+
+            $keeper = $group[count($group) - 1];
+            $dropIds = [];
+            for ($i = 0; $i < count($group) - 1; $i++) {
+                $dropIds[] = (int)$group[$i]['id'];
+            }
+
+            $mergedPayload = [
+                'email' => $email,
+                'channel' => implode(', ', $channels),
+                'channels' => $channels,
+                'source' => (string)($keeper['_data']['source'] ?? 'Community Popup'),
+            ];
+            $enc = encrypt_string(json_encode($mergedPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+            $pdo->beginTransaction();
+            try {
+                // Delete redundant rows first so UNIQUE(dedupe_hash) cannot collide when updating keeper
+                if ($dropIds) {
+                    $ph = implode(',', array_fill(0, count($dropIds), '?'));
+                    $pdo->prepare("DELETE FROM submissions WHERE id IN ({$ph})")->execute($dropIds);
+                }
+                $upd = $pdo->prepare(
+                    'UPDATE submissions
+                     SET payload_enc = :p, enc_iv = :i, enc_tag = :t, dedupe_hash = :dh,
+                         is_read = :ir, is_archived = :ia, status = :st, assigned_to = :asg,
+                         internal_notes = :nt, created_at = :ca
+                     WHERE id = :id'
+                );
+                $upd->execute([
+                    ':p' => $enc['data'],
+                    ':i' => $enc['iv'],
+                    ':t' => $enc['tag'],
+                    ':dh' => $canonicalHash,
+                    ':ir' => $allRead ? 1 : 0,
+                    ':ia' => $allArchived ? 1 : 0,
+                    ':st' => $bestStatus,
+                    ':asg' => $assignedTo,
+                    ':nt' => $notesList ? implode("\n", $notesList) : null,
+                    ':ca' => $latestCreatedAt,
+                    ':id' => (int)$keeper['id'],
+                ]);
+                $pdo->commit();
+
+                $keeper['payload_enc'] = $enc['data'];
+                $keeper['enc_iv'] = $enc['iv'];
+                $keeper['enc_tag'] = $enc['tag'];
+                $keeper['dedupe_hash'] = $canonicalHash;
+                $keeper['_data'] = $mergedPayload;
+                if ($onlyEmail !== null) {
+                    $matchedRow = $keeper;
+                }
+            } catch (Throwable $txErr) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $txErr;
+            }
+        }
+    } finally {
+        if ($useLock) {
+            $rel = $pdo->prepare('SELECT RELEASE_LOCK(:ln)');
+            $rel->execute([':ln' => $lockName]);
+        }
+    }
+
+    return $matchedRow;
+}
+
 // PUBLIC POST: Save Contact Form enquiry, Community Join email, or Dispatch Newsletter subscription (AES-256-GCM encrypted at rest!)
 if ($method === 'POST') {
     require_same_origin();
@@ -97,9 +293,11 @@ if ($method === 'POST') {
         if (!$validEmail) {
             json_error($emailErr, 422);
         }
+        $cleanChannel = $channel !== '' ? $channel : 'Community Channel';
         $payload = [
             'email' => $email,
-            'channel' => $channel !== '' ? $channel : 'Community Channel',
+            'channel' => $cleanChannel,
+            'channels' => [$cleanChannel],
             'source' => 'Community Popup',
         ];
     } else {
@@ -134,12 +332,23 @@ if ($method === 'POST') {
     $ipHash = client_ip_hash();
     $payloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $idemKey = get_idempotency_key($body);
-    $dedupeHash = ($idemKey !== null)
-        ? hash('sha256', 'idem|' . $kind . '|' . $ipHash . '|' . $idemKey)
-        : hash('sha256', 'auto|' . $kind . '|' . $ipHash . '|' . $payloadJson . '|' . (int)floor(time() / 300));
+    if ($kind === 'community') {
+        // Strictly one record per community email across all channels (now & future)
+        $dedupeHash = community_email_dedupe_hash($payload['email']);
+    } elseif ($kind === 'newsletter') {
+        $dedupeHash = ($idemKey !== null)
+            ? hash('sha256', 'idem|' . $kind . '|' . $ipHash . '|' . $idemKey)
+            : newsletter_email_dedupe_hash($payload['email']);
+    } else {
+        $dedupeHash = ($idemKey !== null)
+            ? hash('sha256', 'idem|' . $kind . '|' . $ipHash . '|' . $idemKey)
+            : hash('sha256', 'auto|' . $kind . '|' . $ipHash . '|' . $payloadJson . '|' . (int)floor(time() / 300));
+    }
 
-    // Per-IP advisory lock prevents concurrent spam floods from bypassing the 10/15m rate limit or duplicating submissions
-    $lockName = 'macliever_sub_' . substr($ipHash, 0, 32);
+    // Advisory lock prevents concurrent races and protects the per-IP rate limit (MariaDB & MySQL safe)
+    $lockName = ($kind === 'community')
+        ? 'macliever_comm_merge'
+        : 'macliever_sub_' . substr($ipHash, 0, 32);
     $lockStmt = $pdo->prepare('SELECT GET_LOCK(:ln, 5)');
     $lockStmt->execute([':ln' => $lockName]);
     if ((int)$lockStmt->fetchColumn() !== 1) {
@@ -148,39 +357,115 @@ if ($method === 'POST') {
 
     $rateLimited = false;
     $deduped = false;
+    $mergedChannel = false;
+    $joinedChannels = $kind === 'community' ? ($payload['channels'] ?? []) : [];
     $existingRef = null;
 
     try {
-        // 1. Idempotency check: return existing receipt if duplicate submission/retry
-        $dupStmt = $pdo->prepare('SELECT ref_code FROM submissions WHERE dedupe_hash = :dh LIMIT 1');
-        $dupStmt->execute([':dh' => $dedupeHash]);
-        $dupRow = $dupStmt->fetch();
-        if ($dupRow !== false) {
-            $deduped = true;
-            $existingRef = $dupRow['ref_code'];
-        } else {
-            // 2. Atomic per-IP rate limit: max 10 distinct submissions per 15 minutes
-            $cntStmt = $pdo->prepare(
-                'SELECT COUNT(*) FROM submissions WHERE ip_hash = :ip AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
+        if ($kind === 'community') {
+            // 1. Check for existing canonical record for this email
+            $dupStmt = $pdo->prepare(
+                "SELECT id, ref_code, payload_enc, enc_iv, enc_tag FROM submissions WHERE kind = 'community' AND dedupe_hash = :dh LIMIT 1"
             );
-            $cntStmt->execute([':ip' => $ipHash]);
-            if ((int)$cntStmt->fetchColumn() >= 10) {
-                $rateLimited = true;
+            $dupStmt->execute([':dh' => $dedupeHash]);
+            $existing = $dupStmt->fetch();
+
+            // 2. Legacy fallback: if an older row exists from before canonical hashing, merge & upgrade it in place
+            if ($existing === false) {
+                $legacy = consolidate_duplicate_community_submissions($pdo, $payload['email'], false);
+                if ($legacy !== null) {
+                    $existing = $legacy;
+                }
+            }
+
+            if ($existing !== false) {
+                $deduped = true;
+                $existingRef = $existing['ref_code'];
+                $plainOld = decrypt_string((string)$existing['payload_enc'], (string)$existing['enc_iv'], (string)$existing['enc_tag']);
+                $oldData = $plainOld !== null ? (json_decode($plainOld, true) ?: []) : [];
+                $beforeChannels = normalize_community_channels($oldData);
+                $afterChannels = normalize_community_channels($oldData, (string)$payload['channel']);
+                $joinedChannels = $afterChannels;
+
+                if (count($afterChannels) > count($beforeChannels) || !isset($oldData['channels'])) {
+                    $mergedChannel = count($afterChannels) > count($beforeChannels);
+                    $updatedPayload = [
+                        'email' => $payload['email'],
+                        'channel' => implode(', ', $afterChannels),
+                        'channels' => $afterChannels,
+                        'source' => (string)($oldData['source'] ?? 'Community Popup'),
+                    ];
+                    $encUpd = encrypt_string(json_encode($updatedPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                    $upd = $pdo->prepare(
+                        'UPDATE submissions
+                         SET payload_enc = :p, enc_iv = :i, enc_tag = :t, dedupe_hash = :dh, created_at = CURRENT_TIMESTAMP
+                         WHERE id = :id'
+                    );
+                    $upd->execute([
+                        ':p' => $encUpd['data'],
+                        ':i' => $encUpd['iv'],
+                        ':t' => $encUpd['tag'],
+                        ':dh' => $dedupeHash,
+                        ':id' => (int)$existing['id'],
+                    ]);
+                }
             } else {
-                $enc = encrypt_string($payloadJson);
-                $ins = $pdo->prepare(
-                    'INSERT INTO submissions (kind, ref_code, payload_enc, enc_iv, enc_tag, ip_hash, dedupe_hash)
-                     VALUES (:k, :r, :p, :i, :t, :ip, :dh)'
+                // New unique community email: enforce per-IP rate limit (max 10 distinct submissions / 15 min)
+                $cntStmt = $pdo->prepare(
+                    'SELECT COUNT(*) FROM submissions WHERE ip_hash = :ip AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
                 );
-                $ins->execute([
-                    ':k' => $kind,
-                    ':r' => $refCode,
-                    ':p' => $enc['data'],
-                    ':i' => $enc['iv'],
-                    ':t' => $enc['tag'],
-                    ':ip' => $ipHash,
-                    ':dh' => $dedupeHash,
-                ]);
+                $cntStmt->execute([':ip' => $ipHash]);
+                if ((int)$cntStmt->fetchColumn() >= 10) {
+                    $rateLimited = true;
+                } else {
+                    $enc = encrypt_string($payloadJson);
+                    $ins = $pdo->prepare(
+                        'INSERT INTO submissions (kind, ref_code, payload_enc, enc_iv, enc_tag, ip_hash, dedupe_hash)
+                         VALUES (:k, :r, :p, :i, :t, :ip, :dh)'
+                    );
+                    $ins->execute([
+                        ':k' => $kind,
+                        ':r' => $refCode,
+                        ':p' => $enc['data'],
+                        ':i' => $enc['iv'],
+                        ':t' => $enc['tag'],
+                        ':ip' => $ipHash,
+                        ':dh' => $dedupeHash,
+                    ]);
+                }
+            }
+        } else {
+            // 1. Idempotency check: return existing receipt if duplicate submission/retry
+            $dupStmt = $pdo->prepare('SELECT ref_code FROM submissions WHERE dedupe_hash = :dh LIMIT 1');
+            $dupStmt->execute([':dh' => $dedupeHash]);
+            $dupRow = $dupStmt->fetch();
+            if ($dupRow !== false) {
+                $deduped = true;
+                $existingRef = $dupRow['ref_code'];
+            } else {
+                // 2. Atomic per-IP rate limit: max 10 distinct submissions per 15 minutes
+                $cntStmt = $pdo->prepare(
+                    'SELECT COUNT(*) FROM submissions WHERE ip_hash = :ip AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
+                );
+                $cntStmt->execute([':ip' => $ipHash]);
+                if ((int)$cntStmt->fetchColumn() >= 10) {
+                    $rateLimited = true;
+                } else {
+                    $enc = encrypt_string($payloadJson);
+                    $ins = $pdo->prepare(
+                        'INSERT INTO submissions (kind, ref_code, payload_enc, enc_iv, enc_tag, ip_hash, dedupe_hash)
+                         VALUES (:k, :r, :p, :i, :t, :ip, :dh)'
+                    );
+                    $ins->execute([
+                        ':k' => $kind,
+                        ':r' => $refCode,
+                        ':p' => $enc['data'],
+                        ':i' => $enc['iv'],
+                        ':t' => $enc['tag'],
+                        ':ip' => $ipHash,
+                        ':dh' => $dedupeHash,
+                    ]);
+                }
             }
         }
     } catch (PDOException $e) {
@@ -208,24 +493,38 @@ if ($method === 'POST') {
     }
 
     if ($deduped) {
-        json_response([
+        $resp = [
             'ok' => true,
             'refCode' => $existingRef,
             'deduplicated' => true,
-        ], 200);
+        ];
+        if ($kind === 'community') {
+            $resp['merged'] = $mergedChannel;
+            $resp['channels'] = $joinedChannels;
+        }
+        json_response($resp, 200);
     }
 
-    json_response([
+    $resp = [
         'ok' => true,
         'refCode' => $refCode,
         'deduplicated' => false,
-    ], 201);
+    ];
+    if ($kind === 'community') {
+        $resp['channels'] = $joinedChannels;
+    }
+    json_response($resp, 201);
 }
 
 // ADMIN-ONLY ENDPOINTS BELOW
 $admin = require_permission('inbox');
 
 if ($method === 'GET') {
+    // Automatically consolidate any pre-existing duplicate community rows by email (zero manual SQL needed!)
+    try {
+        consolidate_duplicate_community_submissions($pdo);
+    } catch (Throwable) {}
+
     $stmt = $pdo->query(
         'SELECT id, kind, ref_code, payload_enc, enc_iv, enc_tag, is_read, is_archived, status, assigned_to, internal_notes, created_at
          FROM submissions
@@ -236,6 +535,11 @@ if ($method === 'GET') {
     foreach ($stmt->fetchAll() as $row) {
         $plain = decrypt_string((string)$row['payload_enc'], (string)$row['enc_iv'], (string)$row['enc_tag']);
         $data = $plain !== null ? json_decode($plain, true) : null;
+        if (is_array($data) && $row['kind'] === 'community') {
+            $chs = normalize_community_channels($data);
+            $data['channels'] = $chs;
+            $data['channel'] = implode(', ', $chs);
+        }
         $items[] = [
             'id' => (int)$row['id'],
             'kind' => $row['kind'],

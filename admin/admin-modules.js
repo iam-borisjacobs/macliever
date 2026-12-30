@@ -374,6 +374,13 @@
     }
 
     const st = state.inboxState;
+    const getChannelsList = (sd) => {
+      if (!sd || typeof sd !== 'object') return [];
+      if (Array.isArray(sd.channels) && sd.channels.length) {
+        return sd.channels.map((c) => String(c || '').trim()).filter(Boolean);
+      }
+      return String(sd.channel || '').split(',').map((c) => c.trim()).filter(Boolean);
+    };
     const uniqueEmails = Array.from(new Set(
       state.submissions.map((s) => String((s.data && s.data.email) || '').trim().toLowerCase()).filter(Boolean)
     ));
@@ -397,7 +404,8 @@
               const rows = [['ID', 'Type', 'Status', 'Ref Code', 'Name', 'Email', 'Venture/Channel', 'Assigned To', 'Notes', 'Created At'].map(escCsv).join(',')];
               state.submissions.forEach((s) => {
                 const sd = s.data || {};
-                rows.push([s.id, s.kind, s.status || 'new', s.refCode || '', sd.name || '', sd.email || '', sd.venture || sd.channel || '', s.assignedTo || '', s.internalNotes || '', s.createdAt].map(escCsv).join(','));
+                const chList = getChannelsList(sd).join(', ');
+                rows.push([s.id, s.kind, s.status || 'new', s.refCode || '', sd.name || '', sd.email || '', sd.venture || chList || '', s.assignedTo || '', s.internalNotes || '', s.createdAt].map(escCsv).join(','));
               });
               const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
               const url = URL.createObjectURL(blob);
@@ -458,7 +466,8 @@
         if (st.status !== 'all' && (s.status || 'new') !== st.status) return false;
         if (st.search.trim()) {
           const d = s.data || {};
-          const hay = `${s.refCode || ''} ${d.name || ''} ${d.email || ''} ${d.venture || ''} ${d.channel || ''} ${d.message || ''}`.toLowerCase();
+          const chStr = getChannelsList(d).join(' ');
+          const hay = `${s.refCode || ''} ${d.name || ''} ${d.email || ''} ${d.venture || ''} ${chStr} ${d.message || ''}`.toLowerCase();
           if (!hay.includes(st.search.trim().toLowerCase())) return false;
         }
         return true;
@@ -537,9 +546,19 @@
                 el('span', { className: 'inbox-row-sender', text: d.name || d.email || 'Submission' }),
                 el('span', { className: 'inbox-row-date', text: (item.createdAt || '').slice(5, 16) }),
               ]),
-              el('div', { className: 'inbox-row-sub', text: item.kind === 'contact' ? `${d.type || 'Enquiry'} · ${d.message || ''}` : `${item.kind.toUpperCase()} · ${d.channel || d.email || ''}` }),
+              el('div', {
+                className: 'inbox-row-sub',
+                text: item.kind === 'contact'
+                  ? `${d.type || 'Enquiry'} · ${d.message || ''}`
+                  : item.kind === 'community'
+                    ? `COMMUNITY · ${getChannelsList(d).join(', ') || 'Community Channel'}`
+                    : `${item.kind.toUpperCase()} · ${d.email || ''}`,
+              }),
               el('div', { style: { display: 'flex', gap: '5px', marginTop: '5px', flexWrap: 'wrap' } }, [
                 el('span', { className: `badge ${item.kind === 'contact' ? 'badge-gold' : 'badge-success'}`, style: { fontSize: '10px', padding: '1px 6px' }, text: item.kind }),
+                item.kind === 'community' && getChannelsList(d).length > 1
+                  ? el('span', { className: 'badge badge-gold', style: { fontSize: '10px', padding: '1px 6px' }, text: `${getChannelsList(d).length} channels` })
+                  : null,
                 el('span', { className: 'badge', style: { fontSize: '10px', padding: '1px 6px' }, text: (item.status || 'new').replace('_', ' ') }),
               ]),
             ]),
@@ -661,12 +680,24 @@
             el('div', { className: 'status-item' }, [el('span', { text: 'Organisation' }), el('strong', { text: d.org || '—' })]),
           ]));
           rightPane.appendChild(el('p', { className: 'inbox-msg', text: d.message || '' }));
+        } else if (selected.kind === 'community') {
+          const chs = getChannelsList(d);
+          rightPane.appendChild(el('div', { className: 'status-item' }, [
+            el('span', { text: `Joined Channels (${chs.length})` }),
+            el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' } }, (chs.length ? chs : ['Community Channel']).map((ch) =>
+              el('span', { className: 'badge badge-gold', text: ch })
+            )),
+          ]));
+          rightPane.appendChild(el('p', {
+            className: 'inbox-msg',
+            text: chs.length > 1
+              ? `Verified community email joined ${chs.length} channels: ${chs.join(', ')}.`
+              : `Verified community email joined via ${chs[0] || 'Community Channel'}.`,
+          }));
         } else {
           rightPane.appendChild(el('p', {
             className: 'inbox-msg',
-            text: selected.kind === 'community'
-              ? `Verified community email joined via ${d.channel || 'Community Channel'}.`
-              : 'Verified email subscribed to MACLIEVER Ideas & Dispatch newsletter.',
+            text: 'Verified email subscribed to MACLIEVER Ideas & Dispatch newsletter.',
           }));
         }
 
