@@ -141,6 +141,7 @@ try {
 }
 
 if (!$unchanged) {
+    invalidate_content_cache();
     log_security_event($pdo, 'content_restored', $admin['username'], "Restored {$sectionKey} from revision #{$revId}");
 }
 

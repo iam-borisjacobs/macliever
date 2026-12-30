@@ -135,7 +135,7 @@
     updateSidebarAdminInfo();
 
     const [contentRes, assetsRes, inboxRes] = await Promise.all([
-      apiFetch('content.php'),
+      apiFetch('content.php?fresh=1'),
       hasPerm('media') ? apiFetch('media.php').catch(() => ({ assets: [] })) : Promise.resolve({ assets: [] }),
       hasPerm('inbox') ? apiFetch('submissions.php').catch(() => ({ submissions: [] })) : Promise.resolve({ submissions: [] }),
     ]);
@@ -423,7 +423,7 @@
           return saveCurrentSection(true);
         }
         try {
-          const fresh = await apiFetch('content.php');
+          const fresh = await apiFetch('content.php?fresh=1');
           state.content = fresh.content || {};
           state.sectionUpdatedAt = fresh.sectionUpdatedAt || {};
           state.draft = clone(state.content[state.activeTab] || {});

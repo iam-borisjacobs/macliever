@@ -31,7 +31,7 @@ if (!$row) {
 }
 
 $etag = '"' . $row['sha256'] . '"';
-if (!empty($_SERVER['HTTP_IF_NONE_MATCH']) && trim((string)$_SERVER['HTTP_IF_NONE_MATCH']) === $etag) {
+if (etag_matches($etag)) {
     http_response_code(304);
     exit;
 }

@@ -4,15 +4,24 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/defaults.php';
 
-$pdo = db();
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 /**
  * PUBLIC POST: Lightweight first-party, privacy-friendly page view beacon.
- * Stores daily salted anonymous visitor hash (no PII, no cookies required).
+ * Filters bots before opening MySQL so crawlers & traffic spikes never waste DB connections.
  */
 if ($method === 'POST') {
     require_same_origin();
+
+    // Drop known bots/crawlers immediately with 0 MySQL queries
+    $uaRaw = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (
+        $uaRaw !== '' &&
+        preg_match('/bot|crawl|spider|slurp|bingpreview|lighthouse|headless|pingdom|uptimerobot|ahrefs|semrush|mj12bot|dotbot|facebookexternalhit|whatsapp|twitterbot/i', $uaRaw)
+    ) {
+        json_response(['ok' => true], 202);
+    }
+
     $body = read_json_body(4096);
 
     $route = sanitize_text($body['route'] ?? '/', 160, false);
@@ -67,6 +76,7 @@ if ($method === 'POST') {
 
     // Simple burst guard: ignore > 60 hits from same visitor_hash in 1 minute
     try {
+        $pdo = db();
         $rate = $pdo->prepare('SELECT COUNT(*) FROM analytics_events WHERE visitor_hash = :v AND created_at > DATE_SUB(NOW(), INTERVAL 1 MINUTE)');
         $rate->execute([':v' => $visitorHash]);
         if ((int)$rate->fetchColumn() < 60) {
@@ -99,6 +109,7 @@ $admin = require_admin_auth();
 if (!admin_has_permission($admin, 'dashboard') && !admin_has_permission($admin, 'analytics')) {
     json_error('You do not have permission to view analytics.', 403);
 }
+$pdo = db();
 
 $range = sanitize_text($_GET['range'] ?? '30d', 16, false);
 $fromParam = sanitize_text($_GET['from'] ?? '', 16, false);

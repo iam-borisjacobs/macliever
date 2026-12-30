@@ -8,6 +8,7 @@ deployment:
     - /bin/mkdir -p $DEPLOYPATH/api
     - /bin/mkdir -p $DEPLOYPATH/database
     - /bin/mkdir -p $DEPLOYPATH/storage/vault
+    - /bin/mkdir -p $DEPLOYPATH/storage/cache
     - /bin/cp -f index.html $DEPLOYPATH/index.html
     - /bin/cp -f favicon.ico $DEPLOYPATH/favicon.ico
     - /bin/cp -f favicon.svg $DEPLOYPATH/favicon.svg
@@ -26,3 +27,4 @@ deployment:
     - /bin/cp -Rf src/assets/images/. $DEPLOYPATH/src/assets/images/
     - /bin/cp -Rf src/assets/docs/. $DEPLOYPATH/src/assets/docs/
     - /bin/chmod 750 $DEPLOYPATH/storage/vault
+    - /bin/chmod 750 $DEPLOYPATH/storage/cache

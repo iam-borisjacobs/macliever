@@ -10514,8 +10514,8 @@
           setDocumentTitle(currentRouteKey);
         }
 
-        // Kick off live CMS fetch immediately (falls back silently if opened statically without PHP)
-        const cmsReady = fetch('/api/content.php', { cache: 'no-store' })
+        // Kick off live CMS fetch immediately (honors server ETag & 30s edge cache for burst traffic!)
+        const cmsReady = fetch('/api/content.php', { cache: 'default' })
           .then((r) => (r.ok ? r.json() : null))
           .then((res) => {
             if (res && res.ok && res.content) {

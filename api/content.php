@@ -28,10 +28,33 @@ function merge_section_defaults(array $defaults, array $stored): array {
 }
 
 if ($method === 'GET') {
+    $forceFresh = isset($_GET['fresh']) && $_GET['fresh'] === '1';
+    $cachePath = content_cache_path();
+
+    // Fast path for public visitors: serve atomic disk snapshot with ETag + 304 (ZERO MySQL connections!)
+    if (!$forceFresh && is_file($cachePath) && is_readable($cachePath)) {
+        $cachedJson = @file_get_contents($cachePath);
+        if (is_string($cachedJson) && $cachedJson !== '') {
+            $etag = '"' . md5($cachedJson) . '"';
+            send_api_headers(false);
+            header('Cache-Control: public, max-age=30, stale-while-revalidate=300');
+            header('ETag: ' . $etag);
+            header('Vary: Accept-Encoding');
+            if (etag_matches($etag)) {
+                http_response_code(304);
+                exit;
+            }
+            http_response_code(200);
+            echo $cachedJson;
+            exit;
+        }
+    }
+
     $defaults = get_default_cms_content();
     $merged = $defaults;
     $updatedAt = null;
     $sectionUpdatedAt = [];
+    $dbReadOk = false;
     try {
         $pdo = db();
         $stmt = $pdo->query('SELECT section_key, payload_json, updated_at FROM site_content');
@@ -50,16 +73,41 @@ if ($method === 'GET') {
                 $updatedAt = $rowUpdated;
             }
         }
+        $dbReadOk = true;
     } catch (Throwable) {
         // Fallback smoothly to canonical defaults if DB isn't initialized yet
     }
 
-    json_response([
+    $outJson = json_encode([
         'ok' => true,
         'updatedAt' => $updatedAt,
         'sectionUpdatedAt' => $sectionUpdatedAt,
         'content' => $merged,
-    ], 200, true);
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    if ($dbReadOk && is_string($outJson) && $outJson !== '') {
+        write_cache_atomic($cachePath, $outJson);
+    }
+
+    if ($forceFresh) {
+        send_api_headers(true);
+        http_response_code(200);
+        echo $outJson;
+        exit;
+    }
+
+    $etag = '"' . md5((string)$outJson) . '"';
+    send_api_headers(false);
+    header('Cache-Control: public, max-age=30, stale-while-revalidate=300');
+    header('ETag: ' . $etag);
+    header('Vary: Accept-Encoding');
+    if (etag_matches($etag)) {
+        http_response_code(304);
+        exit;
+    }
+    http_response_code(200);
+    echo $outJson;
+    exit;
 }
 
 if ($method !== 'POST' && $method !== 'PUT') {
@@ -201,6 +249,7 @@ if ($conflictAt !== null) {
 }
 
 if (!$unchanged) {
+    invalidate_content_cache();
     log_security_event($pdo, 'content_saved', $admin['username'], "Updated section: {$sectionKey}");
 }
 

@@ -10,3 +10,4 @@ coverage/
 public/assets/aistudio/
 storage/vault/*
 !storage/vault/.gitkeep
+storage/cache/*

@@ -13,6 +13,66 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'bootstrap.php') {
 
 define('APP_ROOT', dirname(__DIR__));
 define('VAULT_DIR', APP_ROOT . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'vault');
+define('CACHE_DIR', APP_ROOT . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'cache');
+
+function ensure_cache_dir(): bool {
+    if (!is_dir(CACHE_DIR)) {
+        if (!@mkdir(CACHE_DIR, 0750, true) && !is_dir(CACHE_DIR)) {
+            return false;
+        }
+    }
+    $ht = CACHE_DIR . DIRECTORY_SEPARATOR . '.htaccess';
+    if (!is_file($ht)) {
+        @file_put_contents($ht, "Require all denied\n");
+    }
+    return is_writable(CACHE_DIR);
+}
+
+function content_cache_path(): string {
+    return CACHE_DIR . DIRECTORY_SEPARATOR . 'content_snapshot.json';
+}
+
+function write_cache_atomic(string $path, string $content): bool {
+    if (!ensure_cache_dir()) {
+        return false;
+    }
+    $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (@file_put_contents($tmp, $content, LOCK_EX) === false) {
+        @unlink($tmp);
+        return false;
+    }
+    if (!@rename($tmp, $path)) {
+        @copy($tmp, $path);
+        @unlink($tmp);
+    }
+    return true;
+}
+
+function invalidate_content_cache(): void {
+    $path = content_cache_path();
+    if (is_file($path)) {
+        @unlink($path);
+    }
+}
+
+/**
+ * RFC 7232 weak/strong ETag matcher (handles Nginx/Cloudflare gzip W/"..." prefix).
+ */
+function etag_matches(string $etag): bool {
+    $raw = trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+    if ($raw === '') {
+        return false;
+    }
+    $norm = static fn(string $t): string => preg_replace('/^W\//', '', trim($t)) ?? trim($t);
+    $target = $norm($etag);
+    foreach (explode(',', $raw) as $part) {
+        $p = trim($part);
+        if ($p === '*' || $norm($p) === $target) {
+            return true;
+        }
+    }
+    return false;
+}
 
 /**
  * Load key=value pairs from .env into a static config array (never echoed).

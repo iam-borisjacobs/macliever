@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-$pdo = db();
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 /**
@@ -57,10 +56,43 @@ function validate_real_email(string $email): array {
         return [false, 'Please enter an email address with a valid domain extension (e.g. .com, .org, .ng).'];
     }
 
-    // Verify that the email domain actually has DNS MX or A records (only enforce when DNS itself is reachable)
+    // Fast-path major verified consumer email providers (avoids slow blocking DNS lookup during traffic bursts!)
+    $knownValidDomains = [
+        'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.fr', 'ymail.com',
+        'outlook.com', 'hotmail.com', 'hotmail.co.uk', 'live.com', 'msn.com',
+        'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com',
+        'aol.com', 'zoho.com', 'gmx.com', 'gmx.net', 'fastmail.com', 'mail.com',
+        'macliever.com',
+    ];
+    if (in_array($domain, $knownValidDomains, true)) {
+        return [true, ''];
+    }
+
+    // For custom/corporate domains, cache positive DNS MX/A lookups for 24h so burst signups don't block PHP workers
     if (function_exists('checkdnsrr')) {
+        $dnsCachePath = CACHE_DIR . DIRECTORY_SEPARATOR . 'dns_ok.json';
+        $dnsCache = [];
+        $now = time();
+        if (is_file($dnsCachePath) && is_readable($dnsCachePath)) {
+            $rawCache = @file_get_contents($dnsCachePath);
+            $parsedCache = is_string($rawCache) ? json_decode($rawCache, true) : null;
+            if (is_array($parsedCache)) {
+                $dnsCache = $parsedCache;
+                if (isset($dnsCache[$domain]) && (int)$dnsCache[$domain] > $now) {
+                    return [true, ''];
+                }
+            }
+        }
+
         $hasMailDns = @checkdnsrr($domain, 'MX') || @checkdnsrr($domain, 'A');
-        if (!$hasMailDns && @checkdnsrr('gmail.com', 'MX')) {
+        if ($hasMailDns) {
+            $dnsCache[$domain] = $now + 86400;
+            if (count($dnsCache) > 500) {
+                $dnsCache = array_filter($dnsCache, static fn($exp) => (int)$exp > $now);
+                $dnsCache = array_slice($dnsCache, -500, null, true);
+            }
+            write_cache_atomic($dnsCachePath, (string)json_encode($dnsCache));
+        } elseif (@checkdnsrr('gmail.com', 'MX')) {
             return [false, 'This email domain could not be verified to receive mail. Please enter a real, active email address.'];
         }
     }
@@ -329,6 +361,18 @@ if ($method === 'POST') {
         ];
     }
 
+    // Only open MySQL connection AFTER payload & email validation succeed (zero DB load for invalid/spam requests!)
+    $pdo = db();
+    $consolidatedFlag = CACHE_DIR . DIRECTORY_SEPARATOR . 'community_consolidated.flag';
+
+    // One-time auto-upgrade of any pre-existing legacy community rows (runs at most ONCE after deploy, never again!)
+    if ($kind === 'community' && !is_file($consolidatedFlag)) {
+        try {
+            consolidate_duplicate_community_submissions($pdo, null, true);
+            write_cache_atomic($consolidatedFlag, gmdate('c'));
+        } catch (Throwable) {}
+    }
+
     $ipHash = client_ip_hash();
     $payloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $idemKey = get_idempotency_key($body);
@@ -345,9 +389,9 @@ if ($method === 'POST') {
             : hash('sha256', 'auto|' . $kind . '|' . $ipHash . '|' . $payloadJson . '|' . (int)floor(time() / 300));
     }
 
-    // Advisory lock prevents concurrent races and protects the per-IP rate limit (MariaDB & MySQL safe)
+    // Per-email lock for community (500 concurrent signups run 100% in parallel!) & per-IP lock for contact/newsletter
     $lockName = ($kind === 'community')
-        ? 'macliever_comm_merge'
+        ? 'macliever_comm_' . substr($dedupeHash, 0, 28)
         : 'macliever_sub_' . substr($ipHash, 0, 32);
     $lockStmt = $pdo->prepare('SELECT GET_LOCK(:ln, 5)');
     $lockStmt->execute([':ln' => $lockName]);
@@ -363,20 +407,12 @@ if ($method === 'POST') {
 
     try {
         if ($kind === 'community') {
-            // 1. Check for existing canonical record for this email
+            // Fast O(1) indexed lookup by canonical email hash (ZERO full-table scan!)
             $dupStmt = $pdo->prepare(
                 "SELECT id, ref_code, payload_enc, enc_iv, enc_tag FROM submissions WHERE kind = 'community' AND dedupe_hash = :dh LIMIT 1"
             );
             $dupStmt->execute([':dh' => $dedupeHash]);
             $existing = $dupStmt->fetch();
-
-            // 2. Legacy fallback: if an older row exists from before canonical hashing, merge & upgrade it in place
-            if ($existing === false) {
-                $legacy = consolidate_duplicate_community_submissions($pdo, $payload['email'], false);
-                if ($legacy !== null) {
-                    $existing = $legacy;
-                }
-            }
 
             if ($existing !== false) {
                 $deduped = true;
@@ -410,12 +446,12 @@ if ($method === 'POST') {
                     ]);
                 }
             } else {
-                // New unique community email: enforce per-IP rate limit (max 10 distinct submissions / 15 min)
+                // CGNAT & campus-friendly per-IP cap for new unique community emails (40 per 15 min)
                 $cntStmt = $pdo->prepare(
-                    'SELECT COUNT(*) FROM submissions WHERE ip_hash = :ip AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)'
+                    "SELECT COUNT(*) FROM submissions WHERE ip_hash = :ip AND kind = 'community' AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)"
                 );
                 $cntStmt->execute([':ip' => $ipHash]);
-                if ((int)$cntStmt->fetchColumn() >= 10) {
+                if ((int)$cntStmt->fetchColumn() >= 40) {
                     $rateLimited = true;
                 } else {
                     $enc = encrypt_string($payloadJson);
@@ -518,12 +554,17 @@ if ($method === 'POST') {
 
 // ADMIN-ONLY ENDPOINTS BELOW
 $admin = require_permission('inbox');
+$pdo = db();
 
 if ($method === 'GET') {
-    // Automatically consolidate any pre-existing duplicate community rows by email (zero manual SQL needed!)
-    try {
-        consolidate_duplicate_community_submissions($pdo);
-    } catch (Throwable) {}
+    // Run one-time consolidation of pre-existing legacy duplicates (or on explicit ?consolidate=1)
+    $consolidatedFlag = CACHE_DIR . DIRECTORY_SEPARATOR . 'community_consolidated.flag';
+    if (!is_file($consolidatedFlag) || (isset($_GET['consolidate']) && $_GET['consolidate'] === '1')) {
+        try {
+            consolidate_duplicate_community_submissions($pdo, null, true);
+            write_cache_atomic($consolidatedFlag, gmdate('c'));
+        } catch (Throwable) {}
+    }
 
     $stmt = $pdo->query(
         'SELECT id, kind, ref_code, payload_enc, enc_iv, enc_tag, is_read, is_archived, status, assigned_to, internal_notes, created_at
