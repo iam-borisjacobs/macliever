@@ -21,9 +21,9 @@ class LocalValetDriver extends BasicValetDriver
             return true;
         }
         return (bool)preg_match(
-            '#^/(?:\.env|\.git|\.htaccess|\.aistudio(?:/|$)|\.cpanel\.yml|localvaletdriver\.php|package(?:-lock)?\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|readme\.md|public(?:/|$)|database(?:/|$)|storage(?:/|$)|api/(?:bootstrap|defaults)\.php)#i',
+            '#^/(?:\.env|\.git|\.ht(?:access|passwd)|\.user\.ini|php\.ini|\.aistudio(?:/|$)|\.cpanel\.yml|cgi-bin(?:/|$)|localvaletdriver\.php|package(?:-lock)?\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|readme\.md|public(?:/|$)|database(?:/|$)|storage(?:/|$)|api/(?:bootstrap|defaults)\.php)#i',
             $clean
-        ) || (bool)preg_match('/\.(?:sql|enc|env|log|bak)$/i', $clean);
+        ) || (bool)preg_match('/\.(?:sql|enc|env|log|bak|ini)$/i', $clean);
     }
 
     public function isStaticFile(string $sitePath, string $siteName, string $uri)/*: string|false */

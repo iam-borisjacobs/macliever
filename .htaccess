@@ -1,10 +1,11 @@
 # ============================================================================
-# MACLIEVER — Root Apache / LiteSpeed Security Rules
+# MACLIEVER — Root Apache / LiteSpeed Security & Canonical Redirect Rules
 # ============================================================================
 Options -Indexes -ExecCGI
+DirectoryIndex index.html index.php
 
-# Block direct web access to sensitive dotfiles, configs, SQL, encrypted vault, and dev files
-<FilesMatch "(^\.env|^\.git|^\.cpanel\.yml|^LocalValetDriver\.php$|^composer\.(json|lock)$|^package(-lock)?\.json$|^tsconfig\.json$|^vite\.config\.ts$|^metadata\.json$|^README\.md$|\.sql$|\.enc$|\.log$|\.bak$)">
+# Block direct web access to sensitive dotfiles, PHP configs, SQL, encrypted vault, and dev files
+<FilesMatch "(^\.(?!well-known)|^php\.ini$|^\.user\.ini$|^\.ht(access|passwd)$|^\.env|^\.git|^\.cpanel\.yml|^LocalValetDriver\.php$|^composer\.(json|lock)$|^package(-lock)?\.json$|^tsconfig\.json$|^vite\.config\.ts$|^metadata\.json$|^README\.md$|\.sql$|\.enc$|\.log$|\.bak$|\.ini$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -14,10 +15,24 @@ Options -Indexes -ExecCGI
   </IfModule>
 </FilesMatch>
 
-# Block hidden/internal directories if present on disk
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(\.git|\.aistudio|storage|database|public/assets/aistudio)(/|$) - [F,L,NC]
+
+  # Block hidden/internal directories & dotfiles (preserving /.well-known/ for AutoSSL renewals)
+  RewriteRule ^(\.git|\.aistudio|storage|database|public/assets/aistudio|cgi-bin)(/|$) - [F,L,NC]
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+  # Canonical 301 Redirects: Force HTTPS + www.macliever.com in a single hop
+  # (Scoped to production host so local dev stays unaffected; skips /.well-known/ for AutoSSL; Cloudflare-safe)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?macliever\.com$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://www.macliever.com%{REQUEST_URI} [R=301,L,NE]
+
+  RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+  RewriteCond %{HTTP_HOST} ^macliever\.com$ [NC]
+  RewriteRule ^ https://www.macliever.com%{REQUEST_URI} [R=301,L,NE]
 </IfModule>
 
 # Security Headers
